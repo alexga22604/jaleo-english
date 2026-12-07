@@ -1,0 +1,76 @@
+# JALEO ENGLISH: contexto del proyecto
+
+Este archivo resume el chat donde se creó la app, para seguir trabajando en Claude Code.
+
+## Qué es
+
+Una PWA de la marca personal **Jaleo** (la misma de JaleoGym, la app de gimnasio de Alejandro, repo privado `alexga22604/JALEOGYM`). Sirve para repasar cada día el vocabulario de inglés que le cuesta mientras prepara el **B2 de Cambridge** (ahora tiene el B1). Funciona como Duolingo, con repetición espaciada.
+
+## Cómo surgió (resumen del chat, 6-12-2026)
+
+1. Alejandro hacía ejercicios del B2 (key word transformations y un reading sobre Alfred Brendel) y preguntaba palabras sueltas: taught, glimpse, seldom, pupil, subtlety, led, hurdle, huerto, puesto de comida…
+2. Pidió una app para el móvil que le recordara esas palabras cada día y le obligara a escribirlas, al estilo de Duolingo. Cada palabra tenía que volver varios días hasta que, hacia el 5.º acierto, ya no hiciera falta.
+3. Hubo una primera versión dentro de Claude («Repaso B2», con base de datos del artifact) que **se descartó**.
+4. Después pidió:
+   - un diseño tipo caricatura con un toque personal, en la línea de la marca Jaleo;
+   - poder instalarla en el móvil como JaleoGym;
+   - palabras en **orden aleatorio**;
+   - **poder parar cuando quiera**, quedando guardado lo que lleva;
+   - que al **añadir una palabra** le dé el significado y algún ejemplo;
+   - que **abra rápido**.
+5. Eligió **PWA propia** (en vez de seguir dentro de Claude): abre al instante y funciona sin conexión. A cambio, Claude no puede añadirle palabras desde el chat y los datos se quedan en el móvil.
+
+## Estado actual
+
+- La app está terminada y probada con Playwright en un viewport de móvil (390×844), sin errores de JS.
+- Vista previa (sin service worker): https://claude.ai/artifact/4bZRxbfnR7tJstbRTFamX7
+- **Pendiente:** publicarla. El plan es usar GitHub Pages:
+  1. Crear el repo público y vacío `alexga22604/jaleo-english`.
+  2. Subir todo lo de esta carpeta a la raíz.
+  3. En Settings → Pages, elegir «Deploy from a branch», rama `main`, carpeta `/ (root)`.
+  4. En el iPhone, abrir `https://alexga22604.github.io/jaleo-english/` en Safari y elegir Compartir → «Añadir a pantalla de inicio».
+
+## Archivos
+
+| Archivo | Qué hace |
+| --- | --- |
+| `index.html` | Toda la app: HTML, CSS y JS en línea, sin dependencias ni fuentes externas (por eso abre rápido). |
+| `sw.js` | Service worker: primero la caché y luego actualiza en segundo plano. **Sube `VERSION` en cada cambio.** No cachea peticiones de otros dominios (APIs). |
+| `manifest.webmanifest` | Nombre «JALEO ENGLISH», short_name «JALEO EN», standalone, colores #080808. |
+| `icons/` | Iconos 192, 512, maskable-512, apple-touch-180 y favicons 32/48. Se generaron con `rsvg-convert` desde SVG con la fuente Archivo Black. |
+| `README.md` | Instrucciones de publicación. |
+
+## Diseño (marca Jaleo)
+
+- Sale de los tokens de JaleoGym (`web/src/styles/tokens.css`): fondo `#080808`, superficies `#1b1b1d / #242427 / #2e2e32`, texto `#f2f2f2`, texto secundario `#a1a1a6`.
+- Acento: el rojo del logo (`#ff3b3b`, botones `#e0202c` con sombra 3D `#8e0f18`). Verde `#2fbf5b` para acierto y dorado `#ffc23d` para racha y etiquetas.
+- Icono: cuadrado negro con marco de degradado rojo (como el logo de JaleoGym), la mascota y «JALEO» en blanco con «ENGLISH» en rojo debajo.
+- **Mascota:** un bocadillo de diálogo rojo en caricatura, con ojos grandes, cejas y boca. Está en SVG en línea con tres caras: `#m` (normal), `#mwow` (acierto) y `#msad` (fallo, con lagrimita).
+- Tipografía del sistema redondeada (`ui-rounded`, SF Pro Rounded), sin descargas.
+- Botones gruesos con sombra inferior y se usa con una mano. Barra de pestañas abajo: Inicio, Añadir y Mis palabras. Respeta las safe areas del iPhone.
+- **Preferencia de Alejandro:** en los HTML/PHP que se le generen, poner siempre `lang="en"` en `<html>`.
+
+## Lógica
+
+- **Datos:** `localStorage['jaleo-english-v1']` = `{ words: [...], stats: { xp, streak, best, lastDay, dayXp, day } }`.
+- **Palabra:** `{ id, en, es, ex, box (0-5), due 'YYYY-MM-DD', added, ok, ko, mastered }`. En `en` caben varias respuestas válidas separadas por `/`.
+- **Repetición espaciada:** si acierta a la primera, `box + 1` y `due = hoy + INT[box-1]`, con `INT = [1, 1, 2, 3, 5]` días. Con `box = 5` la palabra queda `mastered` y deja de salir. Si falla, `box = 0`, vuelve mañana y además se repite al final de la sesión.
+- **Sesión:** primero las palabras que tocan hoy, **barajadas**. Cuando se acaban, una pantalla pregunta si sigue o para. El «repaso libre» saca palabras al azar sin fin: un acierto da 5 XP y no cambia el nivel; un fallo baja la palabra a nivel 1 y la deja para mañana.
+- **Parar:** la ✕ termina en cualquier momento. Todo se guarda en cada respuesta.
+- **Ejercicio:** en nivel 0 elige entre 4 opciones (si hay al menos 4 palabras); desde el nivel 1, escribe la palabra. Acepta una errata (Levenshtein 1) si la palabra tiene más de 3 letras, y lo avisa. Ignora mayúsculas, tildes y puntuación.
+- **XP y racha:** 10 XP por acierto a la primera y 5 en el resto. La racha sube con el primer acierto del día. La meta diaria es 50 XP.
+- **Pronunciación:** `speechSynthesis` en en-GB tras cada respuesta, con botón para repetir.
+- **Añadir palabra:** se busca desde inglés o desde español.
+  - Traducción: MyMemory (`api.mymemory.translated.net`, gratis, sin clave, unos 5000 caracteres al día).
+  - Definición y ejemplo: `api.dictionaryapi.dev`. A veces no hay ejemplo, sobre todo en phrasal verbs; entonces se deja vacío o lo escribe él.
+  - El ejemplo también se traduce.
+  - Todos los campos se pueden editar antes de guardar. Las palabras guardadas se editan tocándolas en la lista.
+- **Copia de seguridad:** exportar e importar JSON en «Mis palabras». La importación acepta `{words:[...]}` o un array, y mezcla por `id`.
+- **Palabras iniciales (16):** taught, glimpse, seldom/rarely, pupil, subtlety, led, hurdle, orchard, vegetable garden, food stall/food stand, look into, carry on, broken, would, postpone/put off, harm.
+
+## Limitaciones conocidas e ideas
+
+- Los datos solo están en el móvil. Si en algún momento quiere sincronizarlos, podría usar el backend de JaleoGym (Render + TiDB) o algo como Supabase.
+- No hay notificaciones diarias. Se podrían añadir con Web Push, como hace JaleoGym con `push-sw.js`.
+- Posibles mejoras: ejercicio inverso (inglés → español), modo escucha (oír la palabra y escribirla) y estadísticas por palabra.
+- En la vista previa de Claude, el botón de exportar no descarga (el visor no deja descargas). En la PWA sí funciona.
