@@ -1,6 +1,6 @@
 // Guarda la app en el móvil para que abra al instante y funcione sin internet.
 // Al publicar cambios, sube el número de VERSION.
-const VERSION = 'jaleo-english-v1';
+const VERSION = 'jaleo-english-v2';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon-180.png', 'icons/favicon-32.png'];
 
 self.addEventListener('install', e => {

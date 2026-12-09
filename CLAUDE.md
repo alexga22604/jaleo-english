@@ -43,9 +43,9 @@ Una PWA de la marca personal **Jaleo** (la misma de JaleoGym, la app de gimnasio
 ## Diseño (marca Jaleo)
 
 - Sale de los tokens de JaleoGym (`web/src/styles/tokens.css`): fondo `#080808`, superficies `#1b1b1d / #242427 / #2e2e32`, texto `#f2f2f2`, texto secundario `#a1a1a6`.
-- Acento: el rojo del logo (`#ff3b3b`, botones `#e0202c` con sombra 3D `#8e0f18`). Verde `#2fbf5b` para acierto y dorado `#ffc23d` para racha y etiquetas.
-- Icono: cuadrado negro con marco de degradado rojo (como el logo de JaleoGym), la mascota y «JALEO» en blanco con «ENGLISH» en rojo debajo.
-- **Mascota:** un bocadillo de diálogo rojo en caricatura, con ojos grandes, cejas y boca. Está en SVG en línea con tres caras: `#m` (normal), `#mwow` (acierto) y `#msad` (fallo, con lagrimita).
+- Acento: **azul** desde el 9-12-2026 (antes rojo; se giró el tono en OKLCH manteniendo luminosidad): `#508bfd`, botones `#276efb` con sombra 3D `#1443a0`. Las variables CSS se siguen llamando `--red`, `--red2`, `--redd`. El rojo solo queda en el fallo (`--ko`). Verde `#2fbf5b` para acierto y dorado `#ffc23d` para racha y etiquetas.
+- Icono: cuadrado negro con marco de degradado azul (como el logo de JaleoGym), la mascota y «JALEO» en blanco con «ENGLISH» en azul debajo.
+- **Mascota:** un bocadillo de diálogo azul en caricatura, con ojos grandes, cejas y boca. Está en SVG en línea con tres caras: `#m` (normal), `#mwow` (acierto) y `#msad` (fallo, con lagrimita).
 - Tipografía del sistema redondeada (`ui-rounded`, SF Pro Rounded), sin descargas.
 - Botones gruesos con sombra inferior y se usa con una mano. Barra de pestañas abajo: Inicio, Añadir y Mis palabras. Respeta las safe areas del iPhone.
 - **Preferencia de Alejandro:** en los HTML/PHP que se le generen, poner siempre `lang="en"` en `<html>`.
