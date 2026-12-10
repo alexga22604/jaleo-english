@@ -130,10 +130,37 @@ input:focus,textarea:focus{border-color:var(--red);outline:none}
 .empty{color:var(--mute);text-align:center;padding:24px}
 .backup{margin-top:24px;display:grid;gap:8px}.backup p{color:var(--mute);font-size:14px}
 </style>
+<style>
+.phead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 10px}.phead h2{font-size:28px}
+.pic{border-radius:22px;overflow:hidden;border:3px solid #000;box-shadow:0 5px 0 #000;background:var(--s1);aspect-ratio:400/260}
+.pic svg,.pic img{display:block;width:100%;height:100%;object-fit:cover}
+.prow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 6px}
+.plab{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:900;color:var(--mute);margin:10px 0 6px}.plab span{font-weight:800}
+#desc{resize:vertical;min-height:140px;line-height:1.45;font-weight:600}
+.mic{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;margin:10px 0 4px;border:2px solid var(--red);border-bottom-width:5px;border-radius:18px;background:#0e192d;color:var(--ink);font:900 17px var(--f);cursor:pointer}
+.mic svg{width:26px;height:26px;color:var(--red)}
+.mic.on{background:var(--kobg);border-color:var(--ko)}.mic.on svg{color:var(--ko);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.25)}}
+.fb{background:var(--s1);border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin-top:10px}
+.fb h3{font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--red);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.fb p,.fb li{font-size:16px;font-weight:600}.fb .mine{color:var(--ink)}
+.fb ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.tips li{padding-left:22px;position:relative}.tips li::before{content:"→";position:absolute;left:0;color:var(--gold);font-weight:900}
+.fb i{color:var(--gold);font-style:normal}
+.errs small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+del{color:var(--ko);text-decoration-thickness:2px}ins{color:var(--ok);text-decoration:none;font-weight:900;background:var(--okbg);border-radius:5px;padding:0 3px}
+mark{background:var(--kobg);color:var(--ko);border-radius:5px;padding:0 3px}
+.voc{display:flex;flex-wrap:wrap;gap:6px}.voc span{background:var(--s2);border-radius:12px;padding:6px 10px;font-size:14px;color:var(--mute)}.voc b{color:var(--ink)}
+.voc span.got{background:var(--okbg);color:#7ff0a0}.voc span.got b{color:#7ff0a0}
+.hint{display:block;color:var(--mute);font-size:13px;margin-top:8px}
+.model p{line-height:1.55}.model .spk{color:var(--ink)}
+.promo{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;background:var(--s1);border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;padding:12px 14px;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.promo svg{width:54px;height:36px;flex:none;border-radius:6px;border:2px solid #000}.promo b{display:block;font-size:17px}.promo small{color:var(--mute);font-size:14px}
+</style>
 <main class="wrap" id="app"></main>
 
 <style>
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(8,8,8,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:var(--safe-b)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:rgba(8,8,8,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:var(--safe-b)}
 .tab{background:none;border:0;font:900 13px var(--f);color:var(--mute);min-height:62px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .tab svg{width:26px;height:26px}.tab.on{color:var(--red)}
 body.lesson .tabs,body.lesson #top{display:none}body.lesson{padding-bottom:230px}
@@ -142,6 +169,7 @@ body.lesson .tabs,body.lesson #top{display:none}body.lesson{padding-bottom:230px
 <nav class="tabs">
   <button class="tab on" data-v="home"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg>Inicio</button>
   <button class="tab" data-v="add"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M11 4h2v7h7v2h-7v7h-2v-7H4v-2h7z"/></svg>Añadir</button>
+  <button class="tab" data-v="pics"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 13h16l-5-7-4 5-3-3zM8 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg>Imágenes</button>
   <button class="tab" data-v="list"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5h16v3H4zm0 5.5h16v3H4zM4 16h16v3H4z"/></svg>Mis palabras</button>
 </nav>
 <div id="sheet"></div>
@@ -185,7 +213,8 @@ function go(v){view=v;editId=v==='add'?editId:null;render();scrollTo(0,0)}
 function render(){
   header();document.body.classList.toggle('lesson',view==='lesson');
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===view));
-  ({home:renderHome,add:renderAdd,list:renderList})[view]?.();
+  if(view!=='pics')micStop();
+  ({home:renderHome,add:renderAdd,list:renderList,pics:renderPics})[view]?.();
 }
 
 function renderHome(){
@@ -200,8 +229,9 @@ function renderHome(){
   </section>
   <div class="stats"><div class="stat"><b>${S.words.length}</b><span>palabras</span></div><div class="stat"><b>${learn}</b><span>aprendiendo</span></div><div class="stat"><b style="color:var(--ok)">${mast}</b><span>dominadas</span></div></div>
   <div class="goal"><div class="row1"><span>Meta de hoy</span><span style="color:var(--red)">${Math.min(dx,GOAL)}/${GOAL} XP</span></div><div class="meter"><i style="width:${Math.min(100,dx/GOAL*100)}%"></i></div><small>${dx>=GOAL?'¡Meta cumplida! Mejor racha: '+S.stats.best+' días':'10 XP por acierto a la primera'}</small></div>
+  <button class="promo" id="topics">${PICS[0].html}<span><b>Describe imágenes</b><small>Habla o escribe en inglés y te corrijo, como en el Speaking del B2.</small></span></button>
   <p class="how"><b>Cómo va.</b> Cada palabra tiene 5 niveles. La primera vez eliges entre 4 opciones; después la escribes tú. Si aciertas, sube de nivel y vuelve más tarde (1, 1, 2, 3 y 5 días). Si fallas, vuelve mañana desde cero. Con 5 aciertos en días distintos queda <b>dominada</b> y deja de salir.</p>`;
-  $('#go').onclick=()=>startLesson(!due);
+  $('#go').onclick=()=>startLesson(!due);$('#topics').onclick=()=>go('pics');
 }
 
 function startLesson(free){
@@ -352,6 +382,247 @@ function drawList(){
     return `<div class="row"><button class="main" data-e="${esc(w.id)}"><b>${esc(w.en)}</b><small>${esc(w.es)} · ${when}</small><div class="dots">${[1,2,3,4,5].map(i=>`<i class="${(w.box||0)>=i?'on':''}"></i>`).join('')}</div></button><button class="del" data-id="${esc(w.id)}">Borrar</button></div>`}).join('');
   document.querySelectorAll('.del').forEach(b=>b.onclick=()=>{if(b.classList.contains('sure')){S.words=S.words.filter(w=>w.id!==b.dataset.id);save();drawList()}else{b.classList.add('sure');b.textContent='¿Seguro?'}});
   document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{editId=b.dataset.e;view='add';render()});
+}
+
+/* ---------- Escenas para describir (SVG dibujado aquí: sin descargas, funciona sin internet) ---------- */
+const PICS=(()=>{
+const K='#111',sw=3;
+const r=(x,y,w,h,f,rx=0,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" stroke="${K}" stroke-width="${sw}" ${o}/>`;
+const c=(x,y,rr,f,o='')=>`<circle cx="${x}" cy="${y}" r="${rr}" fill="${f}" stroke="${K}" stroke-width="${sw}" ${o}/>`;
+const e=(x,y,rx,ry,f)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" stroke="${K}" stroke-width="${sw}"/>`;
+const p=(d,f='none',w=sw)=>`<path d="${d}" fill="${f}" stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const L=(x1,y1,x2,y2,col,w=10)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${K}" stroke-width="${w+5}" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+const tree=(x,y,s=1,f='#3aa35a')=>`<g transform="translate(${x} ${y}) scale(${s})">${r(-7,-50,14,50,'#8a5a2b',3)}${c(0,-70,32,f)}${c(-20,-55,18,f)}${c(20,-55,18,f)}</g>`;
+const SK=['#f1c7a3','#d9a57a','#a86b45','#6e4429'];
+/* persona: x,y = pies; o = {s:escala, k:piel, sh:camiseta, pa:pantalón, h:pelo, hs:'short'|'long'|'bald'|'cap', l:[mano izq x,y], rr:[mano der], sit, mouth:'smile'|'o'|'flat', skirt} */
+function P(x,y,o={}){
+  const k=o.k||SK[0],sh=o.sh||'#3b82f6',pa=o.pa||'#30343c',h=o.h||'#3a2a1d',hs=o.hs||'short';
+  const lh=o.l||[-26,-50],rh=o.rr||[26,-50];let g='';
+  if(o.sit){g+=L(-7,-45,-22,-45,pa,12)+L(-22,-45,-22,-10,pa,12)+L(7,-45,-8,-45,pa,12)+L(-8,-45,-8,-10,pa,12)}
+  else if(o.skirt){g+=L(-7,-40,-9,0,k,9)+L(7,-40,9,0,k,9)+p('M-20 -40L-14 -60L14 -60L20 -40Z',o.skirt)}
+  else g+=L(-7,-46,-10,0,pa,12)+L(7,-46,10,0,pa,12);
+  g+=L(-15,-82,lh[0],lh[1],sh,10)+L(15,-82,rh[0],rh[1],sh,10);
+  g+=`<circle cx="${lh[0]}" cy="${lh[1]}" r="5" fill="${k}" stroke="${K}" stroke-width="2.5"/><circle cx="${rh[0]}" cy="${rh[1]}" r="5" fill="${k}" stroke="${K}" stroke-width="2.5"/>`;
+  g+=r(-18,-90,36,48,sh,12);
+  if(hs==='long')g+=p('M-19 -104Q-22 -78 -12 -80L12 -80Q22 -78 19 -104Z',h);
+  g+=c(0,-108,17,k);
+  if(hs==='short'||hs==='long')g+=p('M-17 -108Q-18 -128 0 -127Q18 -128 17 -108Q8 -118 -4 -116Q-12 -116 -17 -108Z',h);
+  if(hs==='cap')g+=p('M-17 -110Q-16 -128 0 -127Q16 -128 17 -110Z',o.cap||'#e23b3b')+p('M8 -112L28 -110L17 -106',o.cap||'#e23b3b');
+  if(hs==='bun')g+=p('M-17 -108Q-18 -128 0 -127Q18 -128 17 -108Q8 -118 -4 -116Q-12 -116 -17 -108Z',h)+c(0,-128,8,h);
+  g+=`<circle cx="-6" cy="-109" r="2.4" fill="${K}"/><circle cx="6" cy="-109" r="2.4" fill="${K}"/>`;
+  const m=o.mouth||'smile';
+  g+=m==='o'?`<ellipse cx="0" cy="-99" rx="3" ry="4" fill="${K}"/>`:m==='flat'?p('M-5 -99L5 -99','none',2.5):p('M-6 -101Q0 -95 6 -101','none',2.5);
+  return `<g transform="translate(${x} ${y}) scale(${o.s||1})">${g}${o.extra||''}</g>`;
+}
+const sky=(a='#8fd0ff',b='#cfeeff')=>`<defs><linearGradient id="sk${a.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="260" fill="url(#sk${a.slice(1)})"/>`;
+const sun=(x,y)=>`<circle cx="${x}" cy="${y}" r="22" fill="#ffd34d" stroke="${K}" stroke-width="3"/>`;
+const cloud=(x,y)=>`<g transform="translate(${x} ${y})">${p('M0 0Q-4 -18 14 -18Q20 -32 38 -24Q54 -30 58 -12Q72 -10 66 2Z','#fff')}</g>`;
+const fruit=(x,y,col,n=5)=>Array.from({length:n},(_,i)=>`<circle cx="${x+i*11}" cy="${y-(i%2)*5}" r="7" fill="${col}" stroke="${K}" stroke-width="2"/>`).join('');
+
+const S=[
+{id:'market',title:'Food market',
+ svg:()=>sky()+r(-5,170,410,95,'#c9b79a')+
+   r(40,60,250,16,'#e23b3b')+`<path d="M40 76h250v18H40z" fill="#fff" stroke="${K}" stroke-width="3"/><path d="M40 76h25v18H40zM90 76h25v18H90zM140 76h25v18h-25zM190 76h25v18h-25zM240 76h25v18h-25z" fill="#e23b3b"/>`+
+   L(50,94,50,170,'#8a5a2b',6)+L(280,94,280,170,'#8a5a2b',6)+
+   P(150,168,{k:SK[2],sh:'#2fbf5b',h:'#222',hs:'cap',cap:'#2b6be0',l:[-30,-60],rr:[28,-62]})+
+   r(60,130,210,50,'#b07a45',4)+fruit(75,127,'#ff8a1a',6)+fruit(150,127,'#e23b3b',5)+fruit(212,127,'#ffd23d',5)+
+   r(80,150,40,18,'#fff',3)+`<text x="100" y="164" font-size="11" font-weight="900" text-anchor="middle" font-family="sans-serif">£2</text>`+
+   P(335,245,{s:1.15,k:SK[0],sh:'#ffb3c8',h:'#c0772a',hs:'long',skirt:'#7b5cff',l:[-24,-52],rr:[-10,-70],
+     extra:r(-38,-62,22,26,'#f2e1c0',3)+p('M-34 -62Q-27 -74 -20 -62')}),
+ vocab:[['stall','puesto'],['stallholder / vendor','vendedor'],['customer','cliente'],['awning','toldo'],['fresh produce','productos frescos'],['to haggle','regatear'],['crate','caja (de fruta)']],
+ model:"In this picture I can see an outdoor market on what looks like a sunny day. In the middle there's a food stall with a red and white striped awning, and it's full of fresh fruit: oranges, apples and lemons. Behind the counter, a stallholder wearing a cap is smiling, so he seems to be chatting with a customer. On the right, a woman is holding a shopping bag and looking at the fruit; she might be asking about the price or deciding what to buy. It looks like a relaxed, friendly atmosphere, and I'd say people prefer markets like this because the produce is fresher than in a supermarket."},
+{id:'beach',title:'At the beach',
+ svg:()=>sky('#6cc4ff','#bfe8ff')+sun(340,45)+cloud(60,50)+
+   `<rect x="0" y="120" width="400" height="50" fill="#2a8fe0"/><path d="M0 130q20-8 40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0t40 0" fill="none" stroke="#bfe8ff" stroke-width="3"/>`+
+   `<rect x="0" y="165" width="400" height="100" fill="#f2d48c"/>`+
+   L(95,85,95,215,'#ddd',5)+p('M30 95Q95 40 160 95Z','#ff5a5a')+p('M60 95Q95 50 95 95M130 95Q95 50 95 95','#ffd34d',2)+
+   r(55,200,90,22,'#7b5cff',8)+
+   P(85,205,{sit:1,k:SK[1],sh:'#ffd34d',h:'#5b3a1d',hs:'long',l:[-20,-62],rr:[22,-56],extra:r(14,-70,20,16,'#fff',2)})+
+   P(255,240,{s:.7,k:SK[0],sh:'#2fbf5b',h:'#f3c04f',l:[-26,-28],rr:[26,-28]})+
+   p('M285 238l6-30h30l6 30z','#e0b860')+p('M293 208v-10h8v10M305 208v-12h8v12','#e0b860')+r(240,224,14,14,'#e23b3b',2)+
+   P(340,175,{s:.8,k:SK[2],sh:'#30343c',pa:'#2b6be0',h:'#222',l:[-26,-118],rr:[26,-118],mouth:'o'})+
+   c(330,82,10,'#fff')+p('M320 82h20M330 72v20','none',2),
+ vocab:[['sunshade / beach umbrella','sombrilla'],['sandcastle','castillo de arena'],['bucket and spade','cubo y pala'],['towel','toalla'],['the shore','la orilla'],['to sunbathe','tomar el sol']],
+ model:"This photo shows a family enjoying a day at the beach in summer. In the foreground, a little boy is building a sandcastle with a bucket and spade, and he looks completely focused on it. On the left, a woman is sitting on a towel under a red beach umbrella; she seems to be reading or checking her phone. In the background, near the shore, a man has his arms in the air, maybe because he's about to catch a ball. The sky is clear and the sea is calm, so it must be a hot day. They all look relaxed, as if they were on holiday."},
+{id:'rain',title:'Rainy street',
+ svg:()=>`<rect width="400" height="260" fill="#7d8ba0"/>`+
+   r(10,20,90,170,'#a6603f')+r(110,50,80,140,'#d9c7a0')+r(300,10,95,180,'#5f6b7d')+
+   [30,60].map(x=>[40,80,120].map(y=>r(x,y,20,24,'#ffe08a')).join('')).join('')+[125,155].map(x=>[70,110].map(y=>r(x,y,18,22,'#9fd2ff')).join('')).join('')+[315,355].map(x=>[30,75,120].map(y=>r(x,y,22,26,'#ffe08a')).join('')).join('')+
+   `<rect x="0" y="190" width="400" height="70" fill="#4a5161"/>`+e(200,238,60,8,'#6f8db0')+
+   r(190,120,110,70,'#ffd23d',10)+r(200,130,30,25,'#bfe8ff',3)+r(240,130,30,25,'#bfe8ff',3)+c(210,192,12,'#333')+c(280,192,12,'#333')+`<text x="245" y="178" font-size="12" font-weight="900" text-anchor="middle" font-family="sans-serif">BUS 42</text>`+
+   P(90,245,{k:SK[0],sh:'#e23b3b',pa:'#2b6be0',h:'#222',l:[-22,-55],rr:[10,-120],extra:L(10,-120,10,-150,'#333',3)+p('M-40 -150Q10 -205 60 -150Z','#2b6be0')})+
+   P(150,248,{s:.95,k:SK[3],sh:'#ffd34d',pa:'#30343c',h:'#111',hs:'bun',l:[-22,-80],rr:[22,-80],mouth:'o',extra:p('M-24 -88L-20 -138L20 -138L24 -88','none',0)+r(-26,-140,52,10,'#888',3)})+
+   P(345,248,{k:SK[1],sh:'#2fbf5b',pa:'#30343c',h:'#5b3a1d',hs:'long',l:[-26,-52],rr:[-8,-118],extra:L(-8,-118,-8,-150,'#333',3)+p('M-58 -150Q-8 -200 42 -150Z','#ff5a5a')})+
+   Array.from({length:40},(_,i)=>`<path d="M${(i*53)%400} ${(i*37)%190}l-4 12" stroke="#cfe3ff" stroke-width="2" stroke-linecap="round"/>`).join(''),
+ vocab:[['pouring with rain','lloviendo a cántaros'],['umbrella','paraguas'],['puddle','charco'],['to shelter from the rain','resguardarse de la lluvia'],['pavement','acera'],['soaked','empapado']],
+ model:"Here we can see a busy city street on a rainy day. It's pouring with rain, and there's a big puddle in the middle of the road. On the left, a man in a red jacket is holding a blue umbrella and walking quickly, probably because he's late for work. Next to him, a woman doesn't have an umbrella, so she's covering her head with a newspaper, and she looks surprised, or maybe annoyed. On the right, another woman is waiting at the bus stop while a yellow bus arrives. I imagine they all want to get home and get dry as soon as possible."},
+{id:'gym',title:'At the gym',
+ svg:()=>`<rect width="400" height="260" fill="#2e2e32"/><rect x="0" y="190" width="400" height="70" fill="#1b1b1d"/>`+
+   r(20,20,130,80,'#bfe8ff',4)+`<path d="M85 20v80M20 60h130" stroke="${K}" stroke-width="3"/>`+r(240,25,140,30,'#276efb',6)+`<text x="310" y="46" font-size="16" font-weight="900" fill="#fff" text-anchor="middle" font-family="sans-serif">JALEO GYM</text>`+
+   r(30,200,130,18,'#555',6)+L(50,170,40,200,'#555',6)+L(140,170,150,200,'#555',6)+r(30,165,130,12,'#777',6)+
+   P(95,205,{k:SK[2],sh:'#e23b3b',pa:'#30343c',h:'#222',l:[-34,-138],rr:[34,-138],mouth:'flat',
+     extra:L(-60,-138,60,-138,'#888',5)+r(-74,-158,14,40,'#222',4)+r(60,-158,14,40,'#222',4)})+
+   r(230,200,140,18,'#555',6)+p('M240 200L250 140L262 140','none',6)+r(244,128,30,14,'#333',4)+
+   P(310,208,{k:SK[0],sh:'#2fbf5b',pa:'#30343c',h:'#c0772a',hs:'long',l:[-30,-74],rr:[26,-66],mouth:'o',extra:c(-34,-120,4,'#7cc8ff')})+
+   r(260,232,20,22,'#7cc8ff',4)+r(200,226,40,22,'#ffd23d',6),
+ vocab:[['to lift weights','levantar pesas'],['barbell','barra (de pesas)'],['treadmill','cinta de correr'],['to work out','entrenar'],['sweaty','sudado'],['to keep fit','mantenerse en forma']],
+ model:"This picture was taken inside a gym. In the foreground on the left, a man is lifting a heavy barbell above his head; judging by his face, it's quite hard for him. On the right, a woman is running on a treadmill, and she's sweating, so she has probably been working out for a while. There's a water bottle on the floor and a big window at the back. I think they both take keeping fit seriously. Personally, I find going to the gym a great way to relieve stress after work or studying."},
+{id:'kitchen',title:'Cooking together',
+ svg:()=>`<rect width="400" height="260" fill="#f6e7c8"/>`+[0,40,80,120,160,200,240,280,320,360].map(x=>`<rect x="${x}" y="0" width="40" height="30" fill="#fff" stroke="#e0cfa8" stroke-width="2"/>`).join('')+
+   r(250,40,110,70,'#bfe8ff',4)+`<path d="M305 40v70" stroke="${K}" stroke-width="3"/>`+
+   r(0,180,400,80,'#a0703f')+r(0,170,400,14,'#e8e8e8')+
+   r(40,135,70,40,'#aaa',6)+p('M50 130q8-20 0-40M75 128q8-20 0-40M100 130q8-20 0-40','none',2)+
+   P(120,180,{k:SK[1],sh:'#fff',pa:'#30343c',h:'#222',hs:'short',l:[-40,-72],rr:[24,-60],extra:L(-40,-72,-58,-42,'#8a5a2b',4)+p('M-10 -125 h20 l-2 -26 q-8 -8 -16 0z','#fff')})+
+   P(260,180,{k:SK[0],sh:'#ff8a1a',pa:'#30343c',h:'#c0772a',hs:'bun',l:[-24,-64],rr:[20,-64],mouth:'o'})+
+   r(210,160,110,14,'#c58b52',3)+c(240,156,6,'#e23b3b')+c(255,158,6,'#e23b3b')+p('M280 162h20','none',3)+L(280,155,300,140,'#bbb',3)+
+   c(350,150,18,'#7b5cff')+fruit(340,135,'#2fbf5b',3),
+ vocab:[['to stir','remover'],['saucepan / pot','cazo / olla'],['chopping board','tabla de cortar'],['to chop','picar'],['chef\'s hat','gorro de cocinero'],['steam','vapor']],
+ model:"In this photo two people are cooking together in a home kitchen. On the left, a man wearing a chef's hat is stirring something in a big pot, and you can see steam coming out of it, so it must be very hot. Next to him, a woman is chopping tomatoes on a chopping board. She looks a bit surprised, maybe because something smells delicious or because the soup is about to boil over. There's a bowl of vegetables on the right. It seems that they're preparing a meal for friends or family, and they seem to be having a good time."},
+{id:'park',title:'In the park',
+ svg:()=>sky()+sun(60,45)+cloud(250,45)+`<rect x="0" y="150" width="400" height="110" fill="#6cc46e"/>`+p('M0 200Q200 160 400 210L400 230Q200 190 0 222Z','#e7d6a8')+
+   tree(40,160,1.1)+tree(350,150,1.2,'#2f8f4a')+tree(200,145,.8)+
+   r(250,170,80,10,'#a0703f',3)+L(258,180,258,196,'#a0703f',4)+L(322,180,322,196,'#a0703f',4)+r(250,150,80,10,'#a0703f',3)+
+   P(290,178,{s:.8,sit:1,k:SK[3],sh:'#7b5cff',pa:'#30343c',h:'#ddd',hs:'short',l:[-14,-62],rr:[14,-62],extra:r(-18,-78,36,24,'#fff',2)})+
+   P(110,240,{k:SK[0],sh:'#2b6be0',pa:'#30343c',h:'#222',l:[-26,-52],rr:[30,-60],extra:p('M30 -60Q54 -50 68 -30','none',2.5)})+
+   `<g transform="translate(160 238)">${e(0,-14,22,11,'#c0772a')}${c(22,-26,10,'#c0772a')}${p('M28 -34l6 -6M14 -34l-4 -6','none',3)}${L(-14,-6,-16,0,'#c0772a',4)}${L(12,-6,14,0,'#c0772a',4)}${p('M-22 -18l-10 -8','none',4)}<circle cx="25" cy="-28" r="2" fill="#111"/></g>`+
+   P(218,212,{s:.7,k:SK[1],sh:'#ff5a5a',pa:'#2b6be0',h:'#5b3a1d',hs:'long',l:[-26,-70],rr:[26,-40],mouth:'o'}),
+ vocab:[['to walk the dog','pasear al perro'],['lead','correa'],['bench','banco'],['path','camino'],['to jog','correr (trotar)'],['in the shade','a la sombra']],
+ model:"This is a sunny afternoon in a park. In the foreground, a man is walking his dog, which is pulling on its lead as if it had seen something interesting. Behind them, a young woman in a red top is jogging along the path, and she looks quite out of breath. On the right, an elderly man is sitting on a bench in the shade of a tree, reading a newspaper. Everyone seems to be making the most of the good weather. I think parks like this are really important in big cities, because they give people a place to relax and do some exercise."},
+{id:'orchard',title:'Picking apples',
+ svg:()=>sky('#9fdcff','#e6f7ff')+`<rect x="0" y="170" width="400" height="90" fill="#7fc46e"/>`+tree(330,190,1.3,'#3aa35a')+tree(80,185,1.5,'#3aa35a')+
+   [[60,90],[95,80],[110,110],[50,120],[75,135]].map(([x,y])=>c(x,y,6,'#e23b3b')).join('')+[[315,110],[345,95],[350,130]].map(([x,y])=>c(x,y,6,'#e23b3b')).join('')+
+   L(135,240,165,90,'#c58b52',5)+L(170,240,197,90,'#c58b52',5)+[110,140,170,200,230].map((y,i)=>L(135+(240-y)/5,y,170+(240-y)/5.5,y,'#c58b52',4)).join('')+
+   P(185,165,{s:.85,k:SK[1],sh:'#2b6be0',pa:'#30343c',h:'#5b3a1d',hs:'cap',cap:'#ffd23d',l:[-10,-70],rr:[-70,-110],extra:c(-72,-112,7,'#e23b3b')})+
+   r(240,205,50,35,'#b07a45',5)+fruit(248,203,'#e23b3b',4)+
+   P(290,245,{s:.7,k:SK[0],sh:'#ff8a1a',pa:'#2b6be0',h:'#f3c04f',hs:'long',l:[-30,-52],rr:[26,-100],extra:c(26,-104,8,'#e23b3b')}),
+ vocab:[['orchard','huerto de frutales'],['ladder','escalera de mano'],['to pick (fruit)','recoger, coger (fruta)'],['basket','cesta'],['ripe','maduro'],['harvest','cosecha']],
+ model:"This picture shows two people picking apples in an orchard, probably in autumn, when the fruit is ripe. A man wearing a yellow cap is standing on a wooden ladder and reaching up to pick an apple from the branches. On the right, a little girl is proudly holding up an apple; she might be his daughter. Next to her there's a basket that is already full of red apples, so they have obviously been working for a while. It looks like a lovely family day out in the countryside, and I imagine they'll use the apples to make a pie or juice."},
+{id:'concert',title:'Piano concert',
+ svg:()=>`<rect width="400" height="260" fill="#180f24"/>`+p('M120 0L60 170H340L280 0Z','rgba(255,230,150,.18)',0)+
+   p('M0 0h60v200Q30 120 0 140Z','#8e1f2b')+p('M400 0h-60v200Q370 120 400 140Z','#8e1f2b')+
+   r(30,170,340,20,'#5a3a22')+
+   p('M150 168L150 120Q150 95 200 95L270 100Q290 110 270 125L230 140L230 168Z','#111')+r(150,118,80,10,'#fff',2)+L(160,168,160,180,'#111',4)+L(225,168,225,180,'#111',4)+
+   P(260,168,{s:.9,sit:1,k:SK[0],sh:'#111',pa:'#111',h:'#ddd',hs:'bald',l:[-40,-55],rr:[-48,-58],mouth:'flat',extra:p('M-17 -110Q-24 -100 -16 -96M17 -110Q24 -100 16 -96','#ddd',2)})+
+   Array.from({length:9},(_,i)=>`<g transform="translate(${25+i*44} ${270})">${c(0,-30,18,'#2e2e32')}${r(-22,-14,44,30,'#2e2e32',10)}</g>`).join(''),
+ vocab:[['pianist','pianista'],['stage','escenario'],['audience','público'],['spotlight','foco'],['grand piano','piano de cola'],['to perform','actuar, interpretar']],
+ model:"This photo was taken at a classical music concert. In the middle of the stage there's a grand piano, and an elderly pianist dressed in black is playing it under a spotlight. He looks very concentrated, as if he were completely lost in the music. In the foreground we can see the backs of the audience, who are sitting in the dark and listening in silence. There are red curtains on both sides, so it's probably an old theatre or concert hall. The atmosphere seems quite formal and intense. I'd love to go to a concert like this, although I'm not sure I'd appreciate all the subtleties."},
+{id:'class',title:'In class',
+ svg:()=>`<rect width="400" height="260" fill="#e9e1cf"/>`+r(60,25,280,110,'#2d5a3d',6)+
+   `<text x="200" y="70" font-size="22" fill="#fff" text-anchor="middle" font-family="sans-serif" font-weight="700">Past Simple</text><text x="200" y="100" font-size="16" fill="#fff" text-anchor="middle" font-family="sans-serif">teach → taught</text>`+
+   P(340,200,{k:SK[2],sh:'#7b5cff',pa:'#30343c',h:'#222',hs:'long',l:[-26,-52],rr:[-30,-120],mouth:'o',extra:L(-30,-120,-50,-135,'#fff',3)})+
+   [60,170,280].map((x,i)=>`${P(x,252,{s:.8,k:SK[i],sh:['#ff8a1a','#2b6be0','#2fbf5b'][i],h:['#5b3a1d','#222','#c0772a'][i],hs:i===1?'long':'short',l:i===1?[-14,-140]:[-24,-80],rr:[24,-80]})}${r(x-45,205,90,16,'#c58b52',3)}`).join(''),
+ vocab:[['whiteboard / blackboard','pizarra'],['pupil','alumno'],['to put your hand up','levantar la mano'],['desk','pupitre'],['to explain','explicar'],['to take notes','tomar apuntes']],
+ model:"In this picture we can see an English lesson in a classroom. On the right, the teacher is standing next to the blackboard and explaining the past simple; she has written 'teach, taught' on the board. Three pupils are sitting at their desks. The one in the middle has put her hand up, so she probably wants to ask a question or answer one. The other two are listening carefully, or maybe taking notes. The atmosphere looks positive and quite relaxed. It reminds me of my own English classes, although I think learning grammar can be quite challenging at first."},
+{id:'station',title:'At the station',
+ svg:()=>`<rect width="400" height="260" fill="#cfd6df"/>`+r(0,180,400,80,'#9aa3ad')+`<path d="M0 182h400" stroke="#ffd23d" stroke-width="6"/>`+
+   r(90,20,220,70,'#111',6)+`<text x="110" y="45" font-size="13" fill="#ffd23d" font-family="monospace" font-weight="700">10:15 LONDON   ON TIME</text><text x="110" y="65" font-size="13" fill="#ff5a5a" font-family="monospace" font-weight="700">10:30 MADRID   DELAYED</text><text x="110" y="83" font-size="13" fill="#ffd23d" font-family="monospace" font-weight="700">10:45 PARIS    PLATFORM 4</text>`+
+   c(355,50,25,'#fff')+p('M355 50V35M355 50h10','none',3)+
+   P(120,245,{k:SK[0],sh:'#2b6be0',pa:'#30343c',h:'#5b3a1d',hs:'short',l:[-26,-52],rr:[-14,-80],mouth:'flat',extra:r(22,-60,38,56,'#e23b3b',6)+L(28,-60,28,-74,'#333',3)+L(52,-60,52,-74,'#333',3)+p('M28 -74H52','none',3)+r(-30,-86,22,14,'#fff',2)})+
+   P(250,245,{k:SK[3],sh:'#ffd34d',pa:'#2b6be0',h:'#111',hs:'bun',l:[-30,-95],rr:[30,-95],mouth:'o',extra:r(-26,-60,18,40,'#7b5cff',5)})+
+   P(330,245,{s:.85,k:SK[1],sh:'#2fbf5b',pa:'#30343c',h:'#222',l:[-26,-52],rr:[24,-50],extra:r(16,-70,16,22,'#fff',2)}),
+ vocab:[['departures board','panel de salidas'],['platform','andén'],['suitcase','maleta'],['delayed','con retraso'],['to miss a train','perder un tren'],['backpack','mochila']],
+ model:"This scene takes place at a busy train station. At the top there's a departures board showing that the train to Madrid is delayed. On the left, a man with a red suitcase is checking his ticket, and he looks a bit worried; he might be afraid of missing his connection. In the middle, a woman with a purple bag has thrown her arms up in the air, maybe because she's just seen that her train is delayed. On the right, a young man is calmly drinking a coffee. Travelling by train is usually comfortable, but delays like this can be really frustrating."}
+];
+return S.map(x=>({...x,html:`<svg viewBox="0 0 400 260" role="img" aria-label="${x.title}" xmlns="http://www.w3.org/2000/svg">${x.svg()}</svg>`}));
+})();
+/* ---------- Describir imágenes ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let D=null,rec=null;
+function picOrder(){const seen=S.pics||{};return shuffle(PICS.map(p=>p.id)).sort((a,b)=>(seen[a]||0)-(seen[b]||0))}
+function micStop(){if(rec){try{rec.stop()}catch(e){}rec=null}}
+function renderPics(){
+  if(!D)D={order:picOrder(),i:0,pic:null,voice:false,text:'',res:null};
+  if(!D.pic)D.pic=PICS.find(p=>p.id===D.order[D.i%D.order.length]);
+  const p=D.pic,n=Object.values(S.pics||{}).reduce((a,b)=>a+b,0);
+  $('#app').innerHTML=`<div class="phead"><h2>Describe la imagen</h2><span class="tag">${n} hechas</span></div>
+  <div class="pic">${p.img?`<img src="${p.img}" alt="Tu foto">`:p.html}</div>
+  <div class="prow"><button class="btn dark sm" id="pnext">Otra imagen</button><button class="btn dark sm" id="pown">Usar mi foto</button></div>
+  <input type="file" id="pfile" accept="image/*" hidden>
+  <div id="pwork"></div>`;
+  $('#pnext').onclick=nextPic;$('#pown').onclick=()=>$('#pfile').click();
+  $('#pfile').onchange=e=>{const f=e.target.files[0];if(!f)return;micStop();if(D.pic?.img)URL.revokeObjectURL(D.pic.img);D.pic={id:'own',title:'Tu foto',img:URL.createObjectURL(f),vocab:[],model:''};D.text='';D.res=null;D.voice=false;D.scored=false;renderPics()};
+  D.res?drawFeedback():drawEditor();
+}
+function nextPic(){micStop();if(D.pic?.img)URL.revokeObjectURL(D.pic.img);D.i++;if(D.i>=D.order.length){D.order=picOrder();D.i=0}D.pic=null;D.text='';D.res=null;D.voice=false;D.scored=false;renderPics();scrollTo(0,0)}
+const wc=t=>(t.trim().match(/[A-Za-z']+/g)||[]).length;
+function drawEditor(){
+  $('#pwork').innerHTML=`<label class="plab" for="desc">Cuenta qué ves, en inglés <span id="wc">0 palabras</span></label>
+  <textarea id="desc" rows="6" lang="en" autocapitalize="sentences" spellcheck="false" placeholder="In this picture I can see…">${esc(D.text)}</textarea>
+  <button class="mic" id="mic" type="button">${micIcon}<span>Hablar en inglés</span></button>
+  <p class="msg" id="pmsg">${SR?'':'Tu navegador no deja dictar aquí: toca el micrófono del teclado y habla en inglés.'}</p>
+  <button class="btn" id="pchk" disabled>Corregir</button>
+  <p class="how"><b>Consejo B2.</b> Di dónde está cada cosa (<i>in the foreground, on the left</i>), qué hacen (<i>she's holding…</i>), especula (<i>he might be…, it looks as if…</i>) y termina con tu opinión. Intenta llegar a 60 palabras.</p>`;
+  const t=$('#desc'),upd=()=>{D.text=t.value;const n=wc(t.value);$('#wc').textContent=n+(n===1?' palabra':' palabras');$('#wc').style.color=n>=60?'var(--ok)':'';$('#pchk').disabled=n<3};
+  t.oninput=upd;upd();
+  $('#mic').onclick=()=>toggleMic(t,upd);if(!SR)$('#mic').hidden=true;
+  $('#pchk').onclick=()=>{micStop();correct()};
+}
+const spkIcon=`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>`;
+const micIcon=`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>`;
+function toggleMic(t,upd){
+  if(rec){micStop();return}
+  try{rec=new SR()}catch(e){$('#pmsg').textContent='No puedo usar el micrófono aquí: usa el del teclado.';return}
+  const r=rec,base=t.value.trim(),btn=$('#mic');
+  r.lang='en-GB';r.continuous=true;r.interimResults=true;
+  r.onresult=e=>{let s='';for(let i=0;i<e.results.length;i++)s+=e.results[i][0].transcript+' ';t.value=(base?base+' ':'')+s.replace(/\s+/g,' ').trim();upd()};
+  r.onerror=e=>{$('#pmsg').textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'Necesito permiso para el micrófono (Ajustes > Safari > Micrófono). También puedes usar el del teclado.':e.error==='no-speech'?'No te he oído. Toca otra vez y habla.':''};
+  r.onend=()=>{if(rec===r)rec=null;btn.classList.remove('on');btn.querySelector('span').textContent='Hablar en inglés';
+    let v=t.value.trim();if(v&&v!==base){v=v.charAt(0).toUpperCase()+v.slice(1);if(!/[.!?]$/.test(v))v+='.';t.value=v;upd()}};
+  try{r.start();D.voice=true;btn.classList.add('on');btn.querySelector('span').textContent='Escuchando… toca para parar';$('#pmsg').textContent=''}catch(e){rec=null}
+}
+async function grammar(text){
+  const body=new URLSearchParams({text,language:'en-GB',motherTongue:'es'});
+  const r=await tmo(fetch('https://api.languagetool.org/v2/check',{method:'POST',body}),12000);if(!r.ok)throw new Error(r.status);
+  const j=await r.json();
+  return (j.matches||[]).filter(m=>!(D.voice&&/CASING|PUNCTUATION|TYPOGRAPHY/.test(m.rule?.category?.id||'')));
+}
+const TIPS=[
+  [/\b(in the (foreground|background|middle|centre|center|corner|distance)|on the (left|right)|next to|behind|in front of|at the (top|bottom|back))\b/i,'Sitúa las cosas: <i>in the foreground, in the background, on the left, next to…</i>'],
+  [/\b(is|are|am|'s|'re)\s+(\w+\s+)?\w+ing\b/i,'Para lo que pasa en la imagen usa el presente continuo: <i>she\'s holding…, they\'re walking…</i>'],
+  [/\b(might|may|could|must|probably|perhaps|maybe|seems?|appears?|looks? (like|as if|as though)|i (think|imagine|guess|suppose)|i'd say)\b/i,'Especula, que en el B2 puntúa: <i>he might be…, she must be…, it looks as if…, they seem to…</i>'],
+  [/\b(i think|in my opinion|personally|i'd|i would|it reminds me|i find|i love|i like|i prefer)\b/i,'Termina con tu opinión o algo personal: <i>Personally, I\'d…, It reminds me of…</i>']];
+const WEAK={nice:'lovely, pleasant, cosy',good:'great, enjoyable, pleasant',big:'huge, large, enormous',very:'really, extremely, quite',thing:'object, item (o di qué es)',things:'objects, items (o di qué son)',happy:'cheerful, delighted, relaxed',people:'a couple, a family, customers…',sad:'upset, disappointed, worried'};
+const STOP=new Set('the a an and or but is are was were be been i you he she it we they there this that of in on at to with for his her their its my some very has have had as by from not do does can i\'m it\'s there\'s'.split(' '));
+function tips(text){
+  const out=[],n=wc(text),low=text.toLowerCase();
+  if(n<30)out.push(`Es corto (${n} palabras). En el Speaking del B2 hablas un minuto por foto: intenta llegar a 60.`);
+  else if(n<60)out.push(`Vas bien (${n} palabras). Añade un par de detalles más para llegar a 60.`);
+  for(const[re,t]of TIPS)if(!re.test(text))out.push(t);
+  const links=(low.match(/\b(while|whereas|although|because|so|but|however|which|who|since|as well as|meanwhile)\b/g)||[]).length;
+  if(n>=15&&links<2)out.push('Une las frases con conectores: <i>while, although, so, which, because…</i>');
+  const cnt={};for(const w of low.match(/[a-z']+/g)||[])if(!STOP.has(w))cnt[w]=(cnt[w]||0)+1;
+  const rep=Object.entries(cnt).filter(([w,c])=>c>=3).map(([w])=>w);if(rep.length)out.push(`Repites <b>${rep.map(esc).join(', ')}</b>: busca otras formas de decirlo.`);
+  const weak=Object.keys(WEAK).filter(w=>new RegExp('\\b'+w+'\\b').test(low)).slice(0,2);
+  for(const w of weak)out.push(`En vez de <b>${w}</b>, prueba: <i>${WEAK[w]}</i>.`);
+  return out;
+}
+async function correct(){
+  const text=$('#desc').value.trim();if(wc(text)<3)return;
+  $('#pchk').disabled=true;$('#pchk').textContent='Corrigiendo…';
+  let matches=null;try{matches=await grammar(text)}catch(e){}
+  const n=wc(text);
+  D.res={text,matches,tips:tips(text),n};
+  S.pics=S.pics||{};if(!D.scored)S.pics[D.pic.id]=(S.pics[D.pic.id]||0)+1;
+  const xp=D.scored?0:10+(n>=60?5:0);D.scored=true;D.res.xp=xp;if(xp)gainXp(xp);save();header();const tg=document.querySelector('.phead .tag');if(tg)tg.textContent=Object.values(S.pics).reduce((x,y)=>x+y,0)+' hechas';
+  drawFeedback();$('#pwork').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function fixed(text,ms){let out='',at=0;for(const m of [...ms].sort((a,b)=>a.offset-b.offset)){if(m.offset<at)continue;const rep=m.replacements?.[0]?.value;out+=esc(text.slice(at,m.offset));out+=rep!=null?`<ins>${esc(rep)}</ins>`:`<mark>${esc(text.substr(m.offset,m.length))}</mark>`;at=m.offset+m.length}return out+esc(text.slice(at))}
+function drawFeedback(){
+  const R=D.res,p=D.pic,ms=R.matches,ne=ms?ms.length:0,low=R.text.toLowerCase();
+  const head=ms==null?'Sin conexión para revisar la gramática':ne===0?'¡Sin fallos de gramática!':`${ne} ${ne===1?'cosa que corregir':'cosas que corregir'}`;
+  const used=v=>v.split('/').some(x=>{const w=norm(x).replace(/^to /,'').replace(/\(.*?\)/g,'').trim().split(' ')[0];return w&&low.includes(w.slice(0,Math.max(4,w.length-2)))});
+  $('#pwork').innerHTML=`<div class="coach">${mascot(ms&&ne===0?'mwow':ne>2?'msad':'m','pop')}<div class="say1"><small>CORRECCIÓN${R.xp?' · +'+R.xp+' XP':''}</small><b>${head}</b><span class="tag">${R.n} palabras</span></div></div>
+  <div class="fb"><h3>Lo que dijiste</h3><p class="mine">${esc(R.text)}</p></div>
+  ${ms==null?`<div class="fb"><p class="msg">No he podido conectar con el corrector. Revisa tu internet y pulsa «Corregir otra vez».</p></div>`:''}
+  ${ne?`<div class="fb"><h3>Fallos</h3><ul class="errs">${ms.map(m=>{const bad=R.text.substr(m.offset,m.length),rep=m.replacements?.slice(0,2).map(x=>x.value).filter(x=>x!=null);return `<li><span><del>${esc(bad)}</del>${rep?.length?` → <ins>${esc(rep.join(' / '))}</ins>`:''}</span><small>${esc(m.message)}</small></li>`}).join('')}</ul></div>
+  <div class="fb"><h3>Tu texto corregido</h3><p class="mine">${fixed(R.text,ms)}</p></div>`:''}
+  ${R.tips.length?`<div class="fb"><h3>Para mejorar</h3><ul class="tips">${R.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:`<div class="fb"><h3>Para mejorar</h3><p>Has situado las cosas, especulado y dado tu opinión. ¡Así se hace en el B2!</p></div>`}
+  ${p.vocab?.length?`<div class="fb"><h3>Vocabulario útil</h3><div class="voc">${p.vocab.map(([en,es])=>`<span class="${used(en)?'got':''}"><b>${esc(en)}</b> ${esc(es)}</span>`).join('')}</div><small class="hint">En verde, las que ya has usado.</small></div>`:''}
+  ${p.model?`<div class="fb model"><h3>Versión modelo <button class="spk" id="pspk" aria-label="Escuchar">${spkIcon}</button></h3><p>${esc(p.model)}</p></div>`:''}
+  <div class="prow" style="margin-top:14px"><button class="btn dark sm" id="pagain">${ms==null?'Corregir otra vez':'Rehacer'}</button><button class="btn sm" id="pgo">Siguiente imagen</button></div>`;
+  $('#pgo').onclick=nextPic;
+  $('#pagain').onclick=()=>{D.text=R.text;D.res=null;drawEditor();if(ms==null)correct()};
+  if(p.model)$('#pspk').onclick=()=>say(p.model);
 }
 
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{editId=null;go(t.dataset.v)});
