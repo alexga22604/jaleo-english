@@ -65,6 +65,7 @@ Una PWA de la marca personal **Jaleo** (la misma de JaleoGym, la app de gimnasio
   - Definición y ejemplo: `api.dictionaryapi.dev`. A veces no hay ejemplo, sobre todo en phrasal verbs; entonces se deja vacío o lo escribe él.
   - El ejemplo también se traduce.
   - Todos los campos se pueden editar antes de guardar. Las palabras guardadas se editan tocándolas en la lista.
+- **Describir imágenes (pestaña «Imágenes», desde el 10-12-2026):** 10 escenas en caricatura dibujadas en SVG dentro de `index.html` (`PICS`), cada una con vocabulario y una descripción modelo de nivel B2. También puede usar una foto suya (no se guarda). Habla con `SpeechRecognition` (en-GB) o escribe. La gramática la corrige LanguageTool (`api.languagetool.org/v2/check`, gratis, sin clave); si dictó por voz se ignoran fallos de mayúsculas y puntuación. Los consejos «Para mejorar» son reglas locales: longitud (meta 60 palabras), situar, presente continuo, especular, opinión, conectores, repeticiones y palabras flojas. 10 XP por descripción y 5 más con 60 palabras. Las imágenes hechas se cuentan en `S.pics`.
 - **Copia de seguridad:** exportar e importar JSON en «Mis palabras». La importación acepta `{words:[...]}` o un array, y mezcla por `id`.
 - **Palabras iniciales (16):** taught, glimpse, seldom/rarely, pupil, subtlety, led, hurdle, orchard, vegetable garden, food stall/food stand, look into, carry on, broken, would, postpone/put off, harm.
 
