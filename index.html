@@ -96,6 +96,14 @@ input:focus,textarea:focus{border-color:var(--red);outline:none}
 .opt{font:800 18px var(--f);text-align:left;padding:15px 16px;border-radius:16px;border:2px solid var(--line);border-bottom-width:5px;background:var(--s1);color:var(--ink);cursor:pointer;min-height:58px}
 .opt.sel{border-color:var(--red);color:#fff;background:#0e192d}
 .gap{height:16px}
+.slots{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 18px;margin:6px 0 18px}
+.slots .wd{display:flex;gap:5px}
+.slot{width:30px;height:42px;border-bottom:3px solid var(--line);font:900 24px var(--f);color:#fff;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px;text-transform:lowercase}
+.slot.f{border-color:var(--red)}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.tile{width:48px;height:52px;border-radius:14px;border:2px solid var(--line);border-bottom-width:5px;background:var(--s1);color:var(--ink);font:900 22px var(--f);cursor:pointer;text-transform:lowercase}
+.tile:disabled{opacity:.18;cursor:default}
+.undo{display:block;margin:14px auto 0;background:none;border:0;color:var(--mute);font:800 15px var(--f);cursor:pointer;padding:8px 14px}
 .pop{animation:pop .35s var(--ease)}@keyframes pop{from{transform:scale(.85)}}
 .shake{animation:shk .35s}@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:18px 16px calc(var(--safe-b) + 20px);border-radius:24px 24px 0 0;animation:up .25s var(--ease)}
@@ -187,6 +195,34 @@ const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return dstr(d)};
 const daysUntil=s=>{if(!s)return 0;const[y,m,d]=s.split('-').map(Number);const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(y,m-1,d)-t)/864e5)};
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’']/g,"'").replace(/[.,!?¡¿;:"()]/g,'').replace(/\s+/g,' ').trim();
 const alts=w=>String(w.en||'').split('/').map(s=>s.trim()).filter(Boolean);
+// Distractores que se escriben parecido: erratas típicas y palabras parecidas de la lista.
+function misspell(word){
+  const out=new Set(),soft=new Set(),swap=new Set(),w=word.toLowerCase(),V='aeiou';
+  const add=(x,t=out)=>{if(x&&x!==w&&/[a-z]/.test(x))t.add(x)};
+  const SUBS=[['ee','ea'],['ea','ee'],['ie','ei'],['ei','ie'],['ou','ow'],['ow','ou'],['oo','u'],['ph','f'],['ck','k'],['c','k'],['k','c'],['s','c'],['c','s'],['y','i'],['i','y'],['gh',''],['tion','sion'],['ght','t'],['wh','w'],['w','wh'],['ou','u'],['au','o'],['al','ol'],['er','ar'],['or','er'],['le','el'],['tle','tel'],['ble','bel'],['dge','ge'],['ch','sh']];
+  for(const[a,b]of SUBS){let i=w.indexOf(a);while(i>=0){add(w.slice(0,i)+b+w.slice(i+a.length));i=w.indexOf(a,i+1)}}
+  for(let i=0;i<w.length;i++){const c=w[i];
+    if(/[bcdfgklmnprstz]/.test(c)){if(w[i+1]===c)add(w.slice(0,i)+w.slice(i+1));else if(i>0&&i<w.length-1&&V.includes(w[i-1]))add(w.slice(0,i)+c+w.slice(i))}
+    if(V.includes(c))for(const v of V)if(v!==c)add(w.slice(0,i)+v+w.slice(i+1),soft);
+    if(i<w.length-1&&w[i]!==w[i+1]&&w[i]!==' '&&w[i+1]!==' ')add(w.slice(0,i)+w[i+1]+w[i]+w.slice(i+2),swap);
+    if(c==='e'&&i===w.length-1)add(w.slice(0,-1));
+  }
+  if(!w.endsWith('e')&&/[^aeiouy]$/.test(w))add(w+'e');
+  // primero las erratas típicas (dobles letras, grafías inglesas), luego cambios de vocal y por último letras cambiadas de sitio
+  return [...new Set([...shuffle([...out]),...shuffle([...soft]),...shuffle([...swap])])];
+}
+function lookalikes(wd){
+  const right=alts(wd)[0],good=new Set(alts(wd).map(norm)),r=right.toLowerCase();
+  // en frases, cambia solo una palabra (la más larga)
+  const parts=r.split(' '),k=parts.reduce((m,p,i)=>p.length>parts[m].length?i:m,0);
+  const fake=misspell(parts[k]).map(m=>{const p=[...parts];p[k]=m;return p.join(' ')});
+  // prefiere erratas "creíbles": que no cambien la primera letra (sort estable, mantiene el orden por tipo)
+  fake.sort((a,b)=>(a[0]!==r[0])-(b[0]!==r[0]));
+  const real=S.words.filter(x=>x.id!==wd.id).map(x=>alts(x)[0]).filter(x=>x&&lev(norm(x),norm(right))<=Math.max(2,Math.floor(right.length/3)));
+  const pool=[...shuffle(real).slice(0,1),...fake];const out=[];
+  for(const o of pool){if(out.length>=3)break;if(!good.has(norm(o))&&!out.some(x=>norm(x)===norm(o)))out.push(o)}
+  return out;
+}
 const lev=(a,b)=>{let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||('w'+Date.now());
@@ -230,7 +266,7 @@ function renderHome(){
   <div class="stats"><div class="stat"><b>${S.words.length}</b><span>palabras</span></div><div class="stat"><b>${learn}</b><span>aprendiendo</span></div><div class="stat"><b style="color:var(--ok)">${mast}</b><span>dominadas</span></div></div>
   <div class="goal"><div class="row1"><span>Meta de hoy</span><span style="color:var(--red)">${Math.min(dx,GOAL)}/${GOAL} XP</span></div><div class="meter"><i style="width:${Math.min(100,dx/GOAL*100)}%"></i></div><small>${dx>=GOAL?'¡Meta cumplida! Mejor racha: '+S.stats.best+' días':'10 XP por acierto a la primera'}</small></div>
   <button class="promo" id="topics">${PICS[0].html}<span><b>Describe imágenes</b><small>Habla o escribe en inglés y te corrijo, como en el Speaking del B2.</small></span></button>
-  <p class="how"><b>Cómo va.</b> Cada palabra tiene 5 niveles. La primera vez eliges entre 4 opciones; después la escribes tú. Si aciertas, sube de nivel y vuelve más tarde (1, 1, 2, 3 y 5 días). Si fallas, vuelve mañana desde cero. Con 5 aciertos en días distintos queda <b>dominada</b> y deja de salir.</p>`;
+  <p class="how"><b>Cómo va.</b> Cada palabra tiene 5 niveles y se complica poco a poco: en el nivel 0 eliges la palabra entre otras 4; en el 1, entre versiones que se escriben parecido; en el 2 ordenas sus letras, y desde el 3 la escribes tú. Si aciertas, sube de nivel y vuelve más tarde (1, 1, 2, 3 y 5 días). Si fallas, baja un nivel y vuelve mañana. Con 5 aciertos en días distintos queda <b>dominada</b> y deja de salir.</p>`;
   $('#go').onclick=()=>startLesson(!due);$('#topics').onclick=()=>go('pics');
 }
 
@@ -248,15 +284,26 @@ function next(){
   }
   const id=L.queue.shift(),w=S.words.find(x=>x.id===id);if(!w)return next();
   L.cur=w;L.last=w.id;L.choice=null;
-  L.type=(w.box||0)===0&&!L.failed.has(w.id)&&S.words.length>=4?'choice':'write';
+  const lv=w.box||0;L.type=lv===0&&S.words.length>=4?'choice':lv<=1?'spell':lv===2?'tiles':'write';
   const pct=L.free?100:(L.done/Math.max(1,L.dueTotal))*100;
   const head=`<div class="lbar"><button class="x" id="quit" aria-label="Parar">×</button><div class="track"><i style="width:${pct}%"></i></div><span class="cnt">${L.free?'libre':L.done+'/'+L.dueTotal}</span></div>
-  <div class="coach">${mascot('m','pop')}<div class="say1"><small>${L.type==='choice'?'ELIGE EN INGLÉS':'ESCRÍBELO EN INGLÉS'}</small><b>${esc(w.es)}</b><span class="tag">Nivel ${w.box||0}/5${L.free?' · repaso libre':''}${L.failed.has(w.id)?' · otra vez':''}</span></div></div>`;
-  if(L.type==='choice'){
-    const right=alts(w)[0],others=[...new Set(S.words.filter(x=>x.id!==w.id).map(x=>alts(x)[0]).filter(x=>x&&norm(x)!==norm(right)))];
-    const opts=shuffle([right,...shuffle(others).slice(0,3)]);
+  <div class="coach">${mascot('m','pop')}<div class="say1"><small>${{choice:'ELIGE EN INGLÉS',spell:'¿CÓMO SE ESCRIBE?',tiles:'ORDENA LAS LETRAS',write:'ESCRÍBELO EN INGLÉS'}[L.type]}</small><b>${esc(w.es)}</b><span class="tag">Nivel ${w.box||0}/5${L.free?' · repaso libre':''}${L.failed.has(w.id)?' · otra vez':''}</span></div></div>`;
+  if(L.type==='choice'||L.type==='spell'){
+    const right=alts(w)[0];let opts;
+    if(L.type==='choice'){const others=[...new Set(S.words.filter(x=>x.id!==w.id).map(x=>alts(x)[0]).filter(x=>x&&norm(x)!==norm(right)))];opts=shuffle([right,...shuffle(others).slice(0,3)])}
+    else opts=shuffle([right,...lookalikes(w)]);
     $('#app').innerHTML=head+`<div class="opts">${opts.map(o=>`<button class="opt" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="gap"></div><button class="btn" id="chk" disabled>Comprobar</button>`;
     document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{document.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');L.choice=b.dataset.v;$('#chk').disabled=false});
+  }else if(L.type==='tiles'){
+    const target=alts(w)[0].toLowerCase(),wordsT=target.split(/\s+/),letters=[...wordsT.join('')];
+    let tiles=shuffle(letters.map((c,i)=>({c,i})));if(letters.length>2)for(let k=0;k<5&&tiles.map(t=>t.c).join('')===letters.join('');k++)tiles=shuffle(tiles);
+    L.picked=[];
+    const slots=()=>{let n=0;return wordsT.map(wd=>`<div class="wd">${[...wd].map(()=>{const t=L.picked[n++];return `<span class="slot ${t!=null?'f':''}">${t!=null?esc(tiles[t].c):''}</span>`}).join('')}</div>`).join('')};
+    $('#app').innerHTML=head+`<div class="slots" id="slots">${slots()}</div><div class="tiles">${tiles.map((t,i)=>`<button class="tile" data-i="${i}">${esc(t.c)}</button>`).join('')}</div><button class="undo" id="undo">← Borrar letra</button><div class="gap"></div><button class="btn" id="chk" disabled>Comprobar</button>`;
+    const upd=()=>{$('#slots').innerHTML=slots();document.querySelectorAll('.tile').forEach(b=>b.disabled=L.picked.includes(+b.dataset.i));$('#chk').disabled=L.picked.length<letters.length;
+      let n=0;L.choice=wordsT.map(wd=>L.picked.slice(n,n+=wd.length).map(i=>tiles[i].c).join('')).join(' ')};
+    document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{if(L.picked.length<letters.length&&!L.picked.includes(+b.dataset.i)){L.picked.push(+b.dataset.i);upd()}});
+    $('#undo').onclick=()=>{if(L.picked.length&&!$('#chk').dataset.done){L.picked.pop();upd()}};
   }else{
     $('#app').innerHTML=head+`<input id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Escribe en inglés…"><div class="gap"></div><button class="btn" id="chk" disabled>Comprobar</button>`;
     const a=$('#ans');a.oninput=()=>{$('#chk').disabled=!a.value.trim()};a.onkeydown=e=>{if(e.key==='Enter'&&a.value.trim()){e.preventDefault();check()}};setTimeout(()=>a.focus(),60);
@@ -264,10 +311,10 @@ function next(){
   $('#chk').onclick=check;$('#quit').onclick=finish;
 }
 function check(){
-  const w=L.cur,good=alts(w),given=L.type==='choice'?L.choice:$('#ans')?.value;if(!given)return;
+  const w=L.cur,good=alts(w),given=L.type==='write'?$('#ans')?.value:L.choice;if(!given)return;
   const g=norm(given);let ok=good.some(a=>norm(a)===g),typo=false;
   if(!ok&&L.type==='write'&&g.length>3&&good.some(a=>lev(norm(a),g)===1)){ok=true;typo=true}
-  $('#chk').disabled=true;$('#ans')&&($('#ans').disabled=true);document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  $('#chk').disabled=true;$('#ans')&&($('#ans').disabled=true);document.querySelectorAll('.opt,.tile,#undo').forEach(b=>b.disabled=true);$('#chk').dataset.done=1;
   L.tries++;let note='';
   if(ok){
     L.right++;if(!L.free)L.done++;
@@ -276,7 +323,7 @@ function check(){
     else{gainXp(5);L.xp+=5}
     if(L.free)L.xp+=5;
   }else{
-    if(!L.free&&!L.failed.has(w.id)){L.failed.add(w.id);w.box=0;w.due=addDays(1);w.mastered=false;w.ko=(w.ko||0)+1;L.queue.push(w.id);note='Te la repito al final y vuelve mañana.'}
+    if(!L.free&&!L.failed.has(w.id)){L.failed.add(w.id);const pb=w.box||0;w.box=Math.max(0,Math.min(4,pb)-1);w.due=addDays(1);w.mastered=false;w.ko=(w.ko||0)+1;L.queue.push(w.id);note=pb>0?`Baja a nivel ${w.box}. Te la repito al final y vuelve mañana.`:'Te la repito al final y vuelve mañana.'}
     else if(L.free){w.ko=(w.ko||0)+1;if(w.box>1){w.box=1;w.due=addDays(1)}note='Bajo su nivel para repasarla mañana.'}
     else{L.queue.push(w.id);note='Te la vuelvo a poner.'}
   }

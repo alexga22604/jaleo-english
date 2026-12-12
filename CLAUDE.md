@@ -54,10 +54,10 @@ Una PWA de la marca personal **Jaleo** (la misma de JaleoGym, la app de gimnasio
 
 - **Datos:** `localStorage['jaleo-english-v1']` = `{ words: [...], stats: { xp, streak, best, lastDay, dayXp, day } }`.
 - **Palabra:** `{ id, en, es, ex, box (0-5), due 'YYYY-MM-DD', added, ok, ko, mastered }`. En `en` caben varias respuestas válidas separadas por `/`.
-- **Repetición espaciada:** si acierta a la primera, `box + 1` y `due = hoy + INT[box-1]`, con `INT = [1, 1, 2, 3, 5]` días. Con `box = 5` la palabra queda `mastered` y deja de salir. Si falla, `box = 0`, vuelve mañana y además se repite al final de la sesión.
+- **Repetición espaciada:** si acierta a la primera, `box + 1` y `due = hoy + INT[box-1]`, con `INT = [1, 1, 2, 3, 5]` días. Con `box = 5` la palabra queda `mastered` y deja de salir. Si falla, baja un nivel (`box - 1`, mínimo 0; desde el 12-12-2026, antes volvía a 0), vuelve mañana y además se repite al final de la sesión con el ejercicio de su nuevo nivel.
 - **Sesión:** primero las palabras que tocan hoy, **barajadas**. Cuando se acaban, una pantalla pregunta si sigue o para. El «repaso libre» saca palabras al azar sin fin: un acierto da 5 XP y no cambia el nivel; un fallo baja la palabra a nivel 1 y la deja para mañana.
 - **Parar:** la ✕ termina en cualquier momento. Todo se guarda en cada respuesta.
-- **Ejercicio:** en nivel 0 elige entre 4 opciones (si hay al menos 4 palabras); desde el nivel 1, escribe la palabra. Acepta una errata (Levenshtein 1) si la palabra tiene más de 3 letras, y lo avisa. Ignora mayúsculas, tildes y puntuación.
+- **Ejercicio (dificultad creciente desde el 12-12-2026):** nivel 0, elige entre 4 palabras de su lista (si hay al menos 4; si no, pasa al de nivel 1); nivel 1, «¿Cómo se escribe?», elige la grafía correcta entre erratas creíbles (`misspell`/`lookalikes`: dobles letras, grafías inglesas, vocales, letras cambiadas, y alguna palabra parecida de su lista); nivel 2, ordena las letras (fichas); desde el nivel 3, escribe la palabra. Al escribir acepta una errata (Levenshtein 1) si la palabra tiene más de 3 letras, y lo avisa. Ignora mayúsculas, tildes y puntuación.
 - **XP y racha:** 10 XP por acierto a la primera y 5 en el resto. La racha sube con el primer acierto del día. La meta diaria es 50 XP.
 - **Pronunciación:** `speechSynthesis` en en-GB tras cada respuesta, con botón para repetir.
 - **Añadir palabra:** se busca desde inglés o desde español.
