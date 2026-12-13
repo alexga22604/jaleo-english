@@ -156,7 +156,10 @@ input:focus,textarea:focus{border-color:var(--red);outline:none}
 .fb ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
 .tips li{padding-left:22px;position:relative}.tips li::before{content:"→";position:absolute;left:0;color:var(--gold);font-weight:900}
 .fb i{color:var(--gold);font-style:normal}
-.errs small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.errs small{display:block;color:var(--mute);font-size:14px;margin-top:4px;line-height:1.4}.errs .ctx{line-height:1.6}.errs del{margin-right:3px}
+.ty{display:inline-block;background:var(--s2);color:var(--gold);border-radius:8px;padding:0 6px;font-size:12px;margin-right:4px}
+.acc{display:flex;align-items:center;gap:6px;margin:6px 0 2px;font-size:14px;font-weight:800;color:var(--mute)}.acc span{margin-right:auto}
+.acc button{border:2px solid var(--line);background:var(--s1);color:var(--mute);border-radius:12px;padding:6px 12px;font:800 14px var(--f);cursor:pointer}.acc button.on{border-color:var(--red);color:var(--ink);background:#0e192d}
 del{color:var(--ko);text-decoration-thickness:2px}ins{color:var(--ok);text-decoration:none;font-weight:900;background:var(--okbg);border-radius:5px;padding:0 3px}
 mark{background:var(--kobg);color:var(--ko);border-radius:5px;padding:0 3px}
 .voc{display:flex;flex-wrap:wrap;gap:6px}.voc span{background:var(--s2);border-radius:12px;padding:6px 10px;font-size:14px;color:var(--mute)}.voc b{color:var(--ink)}
@@ -361,7 +364,7 @@ function finish(){
   L=null;$('#back').onclick=()=>go('home');header();
 }
 let voice=null;
-function say(t){try{const s=speechSynthesis;if(!voice){const v=s.getVoices();voice=v.find(x=>/en-GB/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';if(voice)u.voice=voice;u.rate=.9;s.cancel();s.speak(u)}catch(e){}}
+function say(t){try{const s=speechSynthesis;if(!voice){const v=s.getVoices();voice=v.find(x=>x.lang.replace('_','-').toLowerCase()===accent().toLowerCase())||v.find(x=>/^en/i.test(x.lang))||null}const u=new SpeechSynthesisUtterance(t);u.lang=accent();if(voice)u.voice=voice;u.rate=.9;s.cancel();s.speak(u)}catch(e){}}
 
 /* ---------- Añadir ---------- */
 function renderAdd(){
@@ -450,25 +453,40 @@ const e=(x,y,rx,ry,f)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill=
 const p=(d,f='none',w=sw)=>`<path d="${d}" fill="${f}" stroke="${K}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
 const L=(x1,y1,x2,y2,col,w=10)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${K}" stroke-width="${w+5}" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
 const tree=(x,y,s=1,f='#3aa35a')=>`<g transform="translate(${x} ${y}) scale(${s})">${r(-7,-50,14,50,'#8a5a2b',3)}${c(0,-70,32,f)}${c(-20,-55,18,f)}${c(20,-55,18,f)}</g>`;
-const SK=['#f1c7a3','#d9a57a','#a86b45','#6e4429'];
-/* persona: x,y = pies; o = {s:escala, k:piel, sh:camiseta, pa:pantalón, h:pelo, hs:'short'|'long'|'bald'|'cap', l:[mano izq x,y], rr:[mano der], sit, mouth:'smile'|'o'|'flat', skirt} */
+const SK=['#f8dcc4','#f4cdaa','#f1c6a0','#f6d3b5'];
+const HC={blond:'#f0c75e',light:'#b8803f',brown:'#6b4423',dark:'#3a2a1d',red:'#c4622d',grey:'#d4d4d4'};
+/* persona: x,y = pies; o = {s:escala, k:piel, sh:camiseta, jk:chaqueta, tie, ap:delantal, coat:bata, pa:pantalón, h:pelo,
+   hs:'short'|'long'|'pony'|'bob'|'bun'|'bald'|'cap', l:[mano izq x,y], rr:[mano der], sit, mouth:'smile'|'o'|'flat'|'grin', skirt, gl:gafas, beard} */
 function P(x,y,o={}){
-  const k=o.k||SK[0],sh=o.sh||'#3b82f6',pa=o.pa||'#30343c',h=o.h||'#3a2a1d',hs=o.hs||'short';
+  const k=o.k||SK[0],sh=o.sh||'#3b82f6',top=o.jk||o.coat||sh,pa=o.pa||'#30343c',h=o.h||HC.brown,hs=o.hs||'short';
   const lh=o.l||[-26,-50],rh=o.rr||[26,-50];let g='';
   if(o.sit){g+=L(-7,-45,-22,-45,pa,12)+L(-22,-45,-22,-10,pa,12)+L(7,-45,-8,-45,pa,12)+L(-8,-45,-8,-10,pa,12)}
-  else if(o.skirt){g+=L(-7,-40,-9,0,k,9)+L(7,-40,9,0,k,9)+p('M-20 -40L-14 -60L14 -60L20 -40Z',o.skirt)}
+  else if(o.skirt){g+=L(-7,-40,-9,0,k,9)+L(7,-40,9,0,k,9)+p('M-20 -38L-15 -60L15 -60L20 -38Z',o.skirt)}
   else g+=L(-7,-46,-10,0,pa,12)+L(7,-46,10,0,pa,12);
-  g+=L(-15,-82,lh[0],lh[1],sh,10)+L(15,-82,rh[0],rh[1],sh,10);
+  if(hs==='pony')g+=p('M10 -122Q36 -120 30 -92Q24 -100 12 -106Z',h);
+  if(hs==='long')g+=p('M-16 -116Q-30 -96 -24 -78Q-14 -74 -11 -84Q-12 -98 -8 -108ZM16 -116Q30 -96 24 -78Q14 -74 11 -84Q12 -98 8 -108Z',h);
+  g+=L(-15,-82,lh[0],lh[1],top,10)+L(15,-82,rh[0],rh[1],top,10);
   g+=`<circle cx="${lh[0]}" cy="${lh[1]}" r="5" fill="${k}" stroke="${K}" stroke-width="2.5"/><circle cx="${rh[0]}" cy="${rh[1]}" r="5" fill="${k}" stroke="${K}" stroke-width="2.5"/>`;
-  g+=r(-18,-90,36,48,sh,12);
-  if(hs==='long')g+=p('M-19 -104Q-22 -78 -12 -80L12 -80Q22 -78 19 -104Z',h);
+  if(o.coat)g+=r(-18,-90,36,58,o.coat,10)+p('M0 -88V-34','none',2)+r(-17,-46,8,8,o.coat,2)+r(9,-46,8,8,o.coat,2);
+  else g+=r(-18,-90,36,48,top,12);
+  if(o.jk)g+=p('M-8 -90L0 -70L8 -90Z',sh,2.5);
+  if(o.tie)g+=p('M0 -86L-4 -80L0 -60L4 -80Z',o.tie,2);
+  if(o.ap)g+=r(-14,-74,28,34,o.ap,4)+p('M-14 -74L-18 -88M14 -74L18 -88','none',2);
+  if(o.steth)g+=p('M-9 -89Q-12 -66 0 -64Q12 -66 9 -89','none',2.5)+c(0,-62,3.5,'#bbb');
+  if(hs==='long'&&o.flow)g+=p('M-16 -112Q-26 -96 -20 -76Q-14 -74 -12 -84ZM16 -112Q26 -96 20 -76Q14 -74 12 -84Z',h);
+  if(hs!=='long'&&hs!=='bob'&&hs!=='pony'&&hs!=='bun')g+=c(-17,-106,4.5,k)+c(17,-106,4.5,k);
   g+=c(0,-108,17,k);
-  if(hs==='short'||hs==='long')g+=p('M-17 -108Q-18 -128 0 -127Q18 -128 17 -108Q8 -118 -4 -116Q-12 -116 -17 -108Z',h);
+  if(hs==='long'||hs==='pony'||hs==='bun')g+=p('M-18 -104Q-21 -128 0 -127Q21 -127 18 -104Q15 -116 4 -117Q-2 -110 -12 -112Q-16 -109 -18 -104Z',h);
+  if(hs==='bob')g+=p('M-18 -96Q-24 -128 0 -127Q24 -128 18 -96Q14 -96 14 -100Q16 -112 6 -116Q-4 -110 -14 -112Q-14 -100 -12 -96Q-15 -94 -18 -96Z',h);
+  if(hs==='bun')g+=c(0,-129,8,h);
+  if(hs==='short')g+=p('M-17 -106Q-19 -128 0 -127Q19 -128 17 -106Q15 -116 6 -117Q-6 -120 -14 -114Q-16 -112 -17 -106Z',h);
+  if(hs==='bald')g+=p('M-17 -110Q-22 -100 -16 -96M17 -110Q22 -100 16 -96',h,2.5);
   if(hs==='cap')g+=p('M-17 -110Q-16 -128 0 -127Q16 -128 17 -110Z',o.cap||'#e23b3b')+p('M8 -112L28 -110L17 -106',o.cap||'#e23b3b');
-  if(hs==='bun')g+=p('M-17 -108Q-18 -128 0 -127Q18 -128 17 -108Q8 -118 -4 -116Q-12 -116 -17 -108Z',h)+c(0,-128,8,h);
-  g+=`<circle cx="-6" cy="-109" r="2.4" fill="${K}"/><circle cx="6" cy="-109" r="2.4" fill="${K}"/>`;
-  const m=o.mouth||'smile';
-  g+=m==='o'?`<ellipse cx="0" cy="-99" rx="3" ry="4" fill="${K}"/>`:m==='flat'?p('M-5 -99L5 -99','none',2.5):p('M-6 -101Q0 -95 6 -101','none',2.5);
+  if(o.beard)g+=p('M-16 -104Q-16 -88 0 -87Q16 -88 16 -104Q9 -96 0 -97Q-9 -96 -16 -104Z',h,2.5);
+  g+=`<circle cx="-6" cy="-109" r="2.4" fill="${K}"/><circle cx="6" cy="-109" r="2.4" fill="${K}"/><circle cx="-11" cy="-102" r="3" fill="#ff8f86" opacity=".45"/><circle cx="11" cy="-102" r="3" fill="#ff8f86" opacity=".45"/>`;
+  if(o.gl)g+=`<g fill="none" stroke="${K}" stroke-width="2"><circle cx="-6.5" cy="-109" r="5"/><circle cx="6.5" cy="-109" r="5"/><path d="M-1.5 -109h3"/></g>`;
+  const m=o.mouth||'smile',mc=o.lip?'#c2334a':K;
+  g+=m==='o'?`<ellipse cx="0" cy="-99" rx="3" ry="4" fill="${K}"/>`:m==='flat'?p('M-5 -99L5 -99','none',2.5):m==='grin'?p('M-7 -101Q0 -92 7 -101Z','#fff',2):`<path d="M-6 -101Q0 -95 6 -101" fill="none" stroke="${mc}" stroke-width="2.5" stroke-linecap="round"/>`;
   return `<g transform="translate(${x} ${y}) scale(${o.s||1})">${g}${o.extra||''}</g>`;
 }
 const sky=(a='#8fd0ff',b='#cfeeff')=>`<defs><linearGradient id="sk${a.slice(1)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="400" height="260" fill="url(#sk${a.slice(1)})"/>`;
@@ -476,6 +494,14 @@ const sun=(x,y)=>`<circle cx="${x}" cy="${y}" r="22" fill="#ffd34d" stroke="${K}
 const cloud=(x,y)=>`<g transform="translate(${x} ${y})">${p('M0 0Q-4 -18 14 -18Q20 -32 38 -24Q54 -30 58 -12Q72 -10 66 2Z','#fff')}</g>`;
 const fruit=(x,y,col,n=5)=>Array.from({length:n},(_,i)=>`<circle cx="${x+i*11}" cy="${y-(i%2)*5}" r="7" fill="${col}" stroke="${K}" stroke-width="2"/>`).join('');
 
+const T=(x,y,t,fs=12,f=K,a='middle',w=900)=>`<text x="${x}" y="${y}" font-size="${fs}" font-weight="${w}" fill="${f}" text-anchor="${a}" font-family="sans-serif">${t}</text>`;
+const win=(x,y,w,h,f='#bfe8ff')=>r(x,y,w,h,f,4)+`<path d="M${x+w/2} ${y}v${h}M${x} ${y+h/2}h${w}" stroke="${K}" stroke-width="3"/>`;
+const tbl=(x,y,w,f='#c58b52',lh=40)=>L(x+12,y+8,x+12,y+lh,f,5)+L(x+w-12,y+8,x+w-12,y+lh,f,5)+r(x,y,w,12,f,3);
+const cup=(x,y,f='#fff')=>r(x-6,y-12,12,12,f,2)+p(`M${x+6} ${y-9}q6 0 0 6`,'none',2);
+const lap=(x,y,f='#9aa3ad')=>p(`M${x-22} ${y}L${x-18} ${y-28}H${x+18}L${x+22} ${y}Z`,f,2.5)+r(x-28,y-2,56,5,'#666',2);
+const plant=(x,y)=>p(`M${x} ${y-24}q-18-18-8-34M${x} ${y-24}q2-26 14-30M${x} ${y-24}q-4-22-20-20`,'none',4).replace(/stroke="#111"/,'stroke="#2f8f4a"')+r(x-11,y-24,22,24,'#c0623b',4);
+const bag=(x,y,f)=>r(x-12,y-26,24,26,f,3)+p(`M${x-6} ${y-26}q6-12 12 0`,'none',2.5);
+const suit=(x,y,f)=>r(x-14,y-40,28,40,f,6)+p(`M${x-6} ${y-40}v-12h12v12`,'none',3)+c(x-8,y+2,3,'#333')+c(x+8,y+2,3,'#333');
 const S=[
 {id:'market',title:'Food market',
  svg:()=>sky()+r(-5,170,410,95,'#c9b79a')+
@@ -508,7 +534,7 @@ const S=[
    `<rect x="0" y="190" width="400" height="70" fill="#4a5161"/>`+e(200,238,60,8,'#6f8db0')+
    r(190,120,110,70,'#ffd23d',10)+r(200,130,30,25,'#bfe8ff',3)+r(240,130,30,25,'#bfe8ff',3)+c(210,192,12,'#333')+c(280,192,12,'#333')+`<text x="245" y="178" font-size="12" font-weight="900" text-anchor="middle" font-family="sans-serif">BUS 42</text>`+
    P(90,245,{k:SK[0],sh:'#e23b3b',pa:'#2b6be0',h:'#222',l:[-22,-55],rr:[10,-120],extra:L(10,-120,10,-150,'#333',3)+p('M-40 -150Q10 -205 60 -150Z','#2b6be0')})+
-   P(150,248,{s:.95,k:SK[3],sh:'#ffd34d',pa:'#30343c',h:'#111',hs:'bun',l:[-22,-80],rr:[22,-80],mouth:'o',extra:p('M-24 -88L-20 -138L20 -138L24 -88','none',0)+r(-26,-140,52,10,'#888',3)})+
+   P(150,248,{s:.95,k:SK[3],sh:'#ffd34d',pa:'#30343c',h:HC.red,hs:'bun',l:[-22,-80],rr:[22,-80],mouth:'o',extra:p('M-24 -88L-20 -138L20 -138L24 -88','none',0)+r(-26,-140,52,10,'#888',3)})+
    P(345,248,{k:SK[1],sh:'#2fbf5b',pa:'#30343c',h:'#5b3a1d',hs:'long',l:[-26,-52],rr:[-8,-118],extra:L(-8,-118,-8,-150,'#333',3)+p('M-58 -150Q-8 -200 42 -150Z','#ff5a5a')})+
    Array.from({length:40},(_,i)=>`<path d="M${(i*53)%400} ${(i*37)%190}l-4 12" stroke="#cfe3ff" stroke-width="2" stroke-linecap="round"/>`).join(''),
  vocab:[['pouring with rain','lloviendo a cántaros'],['umbrella','paraguas'],['puddle','charco'],['to shelter from the rain','resguardarse de la lluvia'],['pavement','acera'],['soaked','empapado']],
@@ -566,8 +592,8 @@ const S=[
 {id:'class',title:'In class',
  svg:()=>`<rect width="400" height="260" fill="#e9e1cf"/>`+r(60,25,280,110,'#2d5a3d',6)+
    `<text x="200" y="70" font-size="22" fill="#fff" text-anchor="middle" font-family="sans-serif" font-weight="700">Past Simple</text><text x="200" y="100" font-size="16" fill="#fff" text-anchor="middle" font-family="sans-serif">teach → taught</text>`+
-   P(340,200,{k:SK[2],sh:'#7b5cff',pa:'#30343c',h:'#222',hs:'long',l:[-26,-52],rr:[-30,-120],mouth:'o',extra:L(-30,-120,-50,-135,'#fff',3)})+
-   [60,170,280].map((x,i)=>`${P(x,252,{s:.8,k:SK[i],sh:['#ff8a1a','#2b6be0','#2fbf5b'][i],h:['#5b3a1d','#222','#c0772a'][i],hs:i===1?'long':'short',l:i===1?[-14,-140]:[-24,-80],rr:[24,-80]})}${r(x-45,205,90,16,'#c58b52',3)}`).join(''),
+   P(340,200,{k:SK[2],sh:'#7b5cff',pa:'#30343c',h:HC.brown,hs:'long',lip:1,l:[-26,-52],rr:[-30,-120],mouth:'o',extra:L(-30,-120,-50,-135,'#fff',3)})+
+   [60,170,280].map((x,i)=>`${P(x,252,{s:.8,k:SK[i],sh:['#ff8a1a','#2b6be0','#2fbf5b'][i],h:[HC.brown,HC.blond,HC.red][i],hs:i===1?'long':'short',l:i===1?[-14,-140]:[-24,-80],rr:[24,-80]})}${r(x-45,205,90,16,'#c58b52',3)}`).join(''),
  vocab:[['whiteboard / blackboard','pizarra'],['pupil','alumno'],['to put your hand up','levantar la mano'],['desk','pupitre'],['to explain','explicar'],['to take notes','tomar apuntes']],
  model:"In this picture we can see an English lesson in a classroom. On the right, the teacher is standing next to the blackboard and explaining the past simple; she has written 'teach, taught' on the board. Three pupils are sitting at their desks. The one in the middle has put her hand up, so she probably wants to ask a question or answer one. The other two are listening carefully, or maybe taking notes. The atmosphere looks positive and quite relaxed. It reminds me of my own English classes, although I think learning grammar can be quite challenging at first."},
 {id:'station',title:'At the station',
@@ -575,10 +601,115 @@ const S=[
    r(90,20,220,70,'#111',6)+`<text x="110" y="45" font-size="13" fill="#ffd23d" font-family="monospace" font-weight="700">10:15 LONDON   ON TIME</text><text x="110" y="65" font-size="13" fill="#ff5a5a" font-family="monospace" font-weight="700">10:30 MADRID   DELAYED</text><text x="110" y="83" font-size="13" fill="#ffd23d" font-family="monospace" font-weight="700">10:45 PARIS    PLATFORM 4</text>`+
    c(355,50,25,'#fff')+p('M355 50V35M355 50h10','none',3)+
    P(120,245,{k:SK[0],sh:'#2b6be0',pa:'#30343c',h:'#5b3a1d',hs:'short',l:[-26,-52],rr:[-14,-80],mouth:'flat',extra:r(22,-60,38,56,'#e23b3b',6)+L(28,-60,28,-74,'#333',3)+L(52,-60,52,-74,'#333',3)+p('M28 -74H52','none',3)+r(-30,-86,22,14,'#fff',2)})+
-   P(250,245,{k:SK[3],sh:'#ffd34d',pa:'#2b6be0',h:'#111',hs:'bun',l:[-30,-95],rr:[30,-95],mouth:'o',extra:r(-26,-60,18,40,'#7b5cff',5)})+
+   P(250,245,{k:SK[3],sh:'#ffd34d',pa:'#2b6be0',h:HC.blond,hs:'bun',lip:1,l:[-30,-95],rr:[30,-95],mouth:'o',extra:r(-26,-60,18,40,'#7b5cff',5)})+
    P(330,245,{s:.85,k:SK[1],sh:'#2fbf5b',pa:'#30343c',h:'#222',l:[-26,-52],rr:[24,-50],extra:r(16,-70,16,22,'#fff',2)}),
  vocab:[['departures board','panel de salidas'],['platform','andén'],['suitcase','maleta'],['delayed','con retraso'],['to miss a train','perder un tren'],['backpack','mochila']],
- model:"This scene takes place at a busy train station. At the top there's a departures board showing that the train to Madrid is delayed. On the left, a man with a red suitcase is checking his ticket, and he looks a bit worried; he might be afraid of missing his connection. In the middle, a woman with a purple bag has thrown her arms up in the air, maybe because she's just seen that her train is delayed. On the right, a young man is calmly drinking a coffee. Travelling by train is usually comfortable, but delays like this can be really frustrating."}
+ model:"This scene takes place at a busy train station. At the top there's a departures board showing that the train to Madrid is delayed. On the left, a man with a red suitcase is checking his ticket, and he looks a bit worried; he might be afraid of missing his connection. In the middle, a woman with a purple bag has thrown her arms up in the air, maybe because she's just seen that her train is delayed. On the right, a young man is calmly drinking a coffee. Travelling by train is usually comfortable, but delays like this can be really frustrating."},
+{id:'restaurant',title:'At a restaurant',
+ svg:()=>`<rect width="400" height="260" fill="#f3e0bd"/><rect y="200" width="400" height="60" fill="#a0703f"/>`+
+   r(20,24,70,56,'#2d3a2f',4)+T(55,42,'TODAY',10,'#ffd23d')+T(55,58,'Paella',11,'#fff',undefined,700)+T(55,72,'£12',11,'#fff',undefined,700)+
+   win(280,20,100,70)+r(150,30,46,36,'#fff',3)+p('M156 60l12-16 10 10 6-6 8 12z','#6cc46e',2)+
+   P(205,215,{s:.95,sh:'#fff',jk:'#222',tie:'#222',pa:'#222',h:HC.dark,hs:'short',l:[-22,-72],rr:[-4,-84],extra:r(-30,-86,18,22,'#fff',2)+L(-4,-84,-12,-74,'#333',2)})+
+   P(95,236,{sit:1,sh:'#2b6be0',h:HC.light,hs:'short',beard:1,l:[22,-70],rr:[40,-74],extra:r(18,-92,26,30,'#8e1f2b',3)})+
+   P(305,236,{sit:1,sh:'#e23b3b',h:HC.blond,hs:'long',lip:1,l:[-30,-74],rr:[22,-70],mouth:'grin'})+
+   r(80,170,240,40,'#fff',4)+r(80,166,240,10,'#fff',3)+e(150,166,22,5,'#fff')+e(250,166,22,5,'#fff')+
+   p('M195 166v-14h10v14','#ffe9a0',2)+p('M200 150q-4-6 0-10q4 4 0 10','#ff8a1a',2)+
+   p('M128 166v-8M122 148h12l-2 10h-8z','#f3c2c9',2)+p('M272 166v-8M266 148h12l-2 10h-8z','#f3c2c9',2),
+ vocab:[['waiter','camarero'],['to order','pedir (en un restaurante)'],['menu','carta'],['starter / main course','primer plato / plato principal'],['the bill','la cuenta'],['to book a table','reservar mesa'],['candlelit dinner','cena con velas']],
+ model:"This picture shows a couple having dinner in a restaurant, probably on a special occasion because there's a candle on the table. In the middle, a waiter in a black waistcoat is taking their order and writing it down in his notebook. On the left, a bearded man is looking at the menu, and he seems to be deciding what to have. Opposite him, a blonde woman is laughing, so they're obviously having a good time. On the wall there's a board with today's special, which is paella. I'd say it's quite a cosy, romantic place, although it might be rather expensive."},
+{id:'meeting',title:'Office meeting',
+ svg:()=>`<rect width="400" height="260" fill="#e6ecf2"/><rect y="205" width="400" height="55" fill="#9aa3ad"/>`+
+   win(10,20,90,110,'#bfe8ff')+p('M14 128v-30h14v-20h14v50M50 128v-44h16v44M72 128v-26h12v26','#7d8ba0',2)+
+   r(150,20,170,100,'#fff',4)+L(170,100,170,40,K,2)+L(170,100,305,100,K,2)+r(185,80,18,20,'#2b6be0',0)+r(215,68,18,32,'#2b6be0',0)+r(245,55,18,45,'#2b6be0',0)+r(275,38,18,62,'#2fbf5b',0)+p('M186 72L280 32l-8 2m8-2l-3 8','none',3)+T(235,116,'SALES 2026',9)+
+   P(355,220,{sh:'#fff',jk:'#30343c',pa:'#30343c',h:HC.blond,hs:'pony',l:[-50,-112],rr:[24,-52],lip:1})+
+   P(95,250,{sit:1,sh:'#7cc8ff',h:HC.brown,hs:'short',gl:1,l:[20,-74],rr:[34,-70],mouth:'flat'})+
+   P(235,250,{sit:1,sh:'#ff8a1a',h:HC.red,hs:'bob',l:[-28,-70],rr:[-4,-76],lip:1,extra:L(-4,-76,6,-86,'#333',2)})+
+   r(40,180,280,12,'#5a3a22',3)+r(40,190,280,30,'#7a5230',3)+lap(130,180)+cup(195,180,'#e23b3b')+r(220,170,40,10,'#fff',2),
+ vocab:[['meeting','reunión'],['colleague','compañero de trabajo'],['to give a presentation','hacer una presentación'],['chart / graph','gráfico'],['sales figures','cifras de ventas'],['to take notes','tomar apuntes'],['deadline','fecha límite']],
+ model:"This photo was taken in an office during a business meeting. On the right, a woman in a dark suit is giving a presentation and pointing at a chart on the board, which shows that sales have gone up this year. Two colleagues are sitting at the table listening to her. The man with glasses on the left is working on his laptop, although he looks a bit bored, or maybe he's just concentrating. The woman next to him is taking notes, so she seems more interested. Through the window you can see some tall buildings, so it must be in the city centre. Personally, I find long meetings quite tiring, but it seems the news is good."},
+{id:'interview',title:'Job interview',
+ svg:()=>`<rect width="400" height="260" fill="#dfe7df"/><rect y="205" width="400" height="55" fill="#b9a587"/>`+
+   r(30,25,60,44,'#fff',3)+T(60,46,'DEGREE',8)+p('M45 56h30','none',2)+c(340,48,24,'#fff')+p('M340 48V32M340 48l10 6','none',3)+plant(370,205)+
+   P(270,240,{sit:1,sh:'#fff',jk:'#2b3a55',tie:'#e23b3b',h:HC.grey,hs:'short',gl:1,l:[-30,-70],rr:[-12,-76],extra:r(-44,-96,30,38,'#fff',2)+p('M-40 -88h20M-40 -80h20M-40 -72h14','none',1.5)})+
+   r(170,180,210,14,'#5a3a22',3)+r(180,193,190,30,'#7a5230',3)+cup(355,180)+
+   L(70,196,70,238,'#333',5)+L(115,196,115,238,'#333',5)+r(60,186,64,12,'#333',4)+L(66,186,66,140,'#333',5)+
+   P(95,232,{sit:1,sh:'#fff',jk:'#6b4c9a',h:HC.brown,hs:'bob',lip:1,l:[-14,-60],rr:[16,-62],mouth:'flat',extra:r(-6,-70,22,26,'#ffd23d',2)}),
+ vocab:[['job interview','entrevista de trabajo'],['interviewer','entrevistador'],['candidate / applicant','candidato'],['CV','currículum'],['to apply for a job','solicitar un trabajo'],['nervous','nervioso'],['experience','experiencia']],
+ model:"This scene shows a job interview in an office. On the right, an older man with grey hair and glasses is sitting behind the desk and reading the candidate's CV. He looks quite serious, so he might be about to ask a difficult question. On the left, a young woman in a purple jacket is sitting on a chair with a folder on her lap. She's trying to smile, but she seems a bit nervous, which is completely normal in this situation. There's a clock on the wall, a plant in the corner and a certificate behind them. If I were her, I would prepare some questions about the company to show I was really interested."},
+{id:'airport',title:'At the airport',
+ svg:()=>`<rect width="400" height="260" fill="#e9edf2"/><rect y="200" width="400" height="60" fill="#b8c0c9"/>`+
+   r(0,15,180,80,'#bfe8ff',4)+p('M30 70l50-14 30-20 8 2-18 22 40-6 8-10 6 2-6 16-60 14z','#fff',2)+
+   r(210,6,180,28,'#2b3a55',4)+T(300,25,'CHECK-IN 12 · LONDON',12,'#ffd23d')+
+   P(300,160,{s:.9,sh:'#fff',jk:'#1e5aa8',h:HC.blond,hs:'bun',lip:1,l:[-30,-72],rr:[26,-60]})+
+   r(220,130,180,80,'#4a5568',4)+r(220,124,180,10,'#cfd6df',3)+r(230,140,30,20,'#888',2)+
+   suit(180,218,'#e23b3b')+
+   P(135,240,{sh:'#2fbf5b',pa:'#2b6be0',h:HC.light,hs:'short',l:[-24,-56],rr:[40,-96],extra:r(36,-110,14,18,'#8e1f2b',2)})+
+   P(45,245,{s:.85,sh:'#ffd34d',pa:'#30343c',h:HC.red,hs:'long',l:[-26,-50],rr:[26,-50],mouth:'flat',extra:r(-24,-92,48,44,'#7b5cff',8)})+
+   suit(80,245,'#2b6be0'),
+ vocab:[['check-in desk','mostrador de facturación'],['boarding pass','tarjeta de embarque'],['passport','pasaporte'],['luggage / suitcase','equipaje / maleta'],['to check in','facturar'],['queue','cola'],['flight','vuelo']],
+ model:"This picture was taken at an airport check-in desk. Behind the counter, a member of staff in a blue uniform is smiling and checking a passenger's documents. In the foreground, a young man is handing over his passport, and his red suitcase is next to him, ready to be checked in. Behind him, a woman with a big backpack is waiting in the queue and she looks quite tired, maybe because she's been waiting for a long time. Through the window you can see a plane taking off. I imagine they're all going on holiday to London. I love travelling, but I hate the queues at airports."},
+{id:'hotel',title:'Hotel reception',
+ svg:()=>`<rect width="400" height="260" fill="#f1e4d0"/><rect y="205" width="400" height="55" fill="#8e1f2b"/>`+
+   r(110,20,180,30,'#5a3a22',4)+T(200,41,'RECEPTION',15,'#ffd23d')+
+   [0,1,2,3,4].map(i=>r(130+i*28,58,22,22,'#c58b52',2)+c(141+i*28,74,3,'#ffd23d')).join('')+
+   P(200,178,{s:.9,sh:'#fff',jk:'#8e1f2b',h:HC.brown,hs:'short',l:[-24,-60],rr:[36,-84],extra:r(30,-94,14,10,'#ffd23d',2)})+
+   r(90,140,220,70,'#c58b52',4)+r(84,132,232,12,'#5a3a22',3)+p('M140 132q0-14 12-14t12 14z','#ffd23d',2)+c(152,116,2.5,K)+plant(360,205)+
+   P(60,245,{sh:'#2b6be0',pa:'#30343c',h:HC.blond,hs:'short',l:[-24,-56],rr:[26,-58]})+suit(90,245,'#30343c')+
+   P(330,245,{sh:'#ff8fb1',pa:'#2b6be0',h:HC.red,hs:'long',lip:1,l:[-34,-70],rr:[26,-56],mouth:'grin'})+suit(300,250,'#7b5cff'),
+ vocab:[['reception / front desk','recepción'],['receptionist','recepcionista'],['key card','tarjeta de la habitación'],['to check in / out','registrarse / dejar el hotel'],['double room','habitación doble'],['booking / reservation','reserva'],['bell','timbre']],
+ model:"In this picture a couple are checking in at a hotel. Behind the reception desk, a receptionist in a red jacket is giving them their key card, and he looks very friendly and professional. On the left, a man with fair hair is standing next to his suitcase, and on the right, a woman with long red hair is smiling, so she seems excited about the trip. There's a little bell on the counter and some keys on the wall behind the receptionist. It might be the beginning of their holiday, or perhaps it's a business trip. I always feel a bit relieved when I finally get to the hotel after a long journey."},
+{id:'shop',title:'Clothes shop',
+ svg:()=>`<rect width="400" height="260" fill="#f4ecf4"/><rect y="205" width="400" height="55" fill="#d9c7a0"/>`+
+   r(150,15,100,30,'#e23b3b',6)+T(200,37,'SALE 50%',16,'#fff')+
+   L(10,60,130,60,'#888',4)+[22,46,70,94,118].map((x,i)=>p(`M${x} 60l-12 12v40h24v-40z`,['#2b6be0','#ffd34d','#2fbf5b','#ff8fb1','#7b5cff'][i],2)).join('')+
+   L(70,62,70,205,'#888',4)+
+   r(300,40,70,140,'#bfe8ff',6)+r(296,36,78,148,'none',8)+
+   P(240,240,{sh:'#fff',pa:'#30343c',h:HC.brown,hs:'pony',lip:1,l:[-18,-100],rr:[18,-100],extra:p('M-22 -104h44l6 70h-56z','#e23b3b',2.5)+p('M-8 -104v-6M8 -104v-6','none',2)})+
+   P(335,175,{s:.55,sh:'#fff',pa:'#30343c',h:HC.brown,hs:'pony',l:[-18,-100],rr:[18,-100],extra:p('M-22 -104h44l6 70h-56z','#e23b3b',2.5)})+
+   P(140,245,{sh:'#ffd34d',pa:'#2b6be0',h:HC.blond,hs:'long',lip:1,l:[-26,-50],rr:[30,-118],mouth:'grin',extra:c(30,-124,6,'#ffd34d')})+
+   P(50,250,{s:.85,sh:'#30343c',pa:'#30343c',h:HC.dark,hs:'short',l:[-24,-56],rr:[24,-56],extra:r(-14,-72,10,14,'#fff',2)+T(9,-60,'STAFF',5,'#fff')}),
+ vocab:[['to try on','probarse'],['changing room','probador'],['it suits you','te queda bien'],['shop assistant','dependiente'],['in the sales','en rebajas'],['size','talla'],['bargain','ganga, chollo']],
+ model:"This scene takes place in a clothes shop during the sales; there's a big sign saying everything is fifty per cent off. In the middle, a young woman is holding a red dress in front of her and looking at herself in the mirror. Next to her, her friend is giving her a thumbs up, so I guess she thinks the dress really suits her. On the left there's a shop assistant and a rail full of colourful T-shirts. It looks like they're having fun, and maybe they've found a real bargain. Personally, I don't really enjoy shopping for clothes, but going in the sales can save you a lot of money."},
+{id:'supermarket',title:'At the supermarket',
+ svg:()=>`<rect width="400" height="260" fill="#eef3ee"/><rect y="205" width="400" height="55" fill="#cfd6df"/>`+
+   [30,70,110].map(y=>r(220,y,170,8,'#9aa3ad',2)+[0,1,2,3,4,5].map(i=>r(228+i*27,y-22,18,22,['#e23b3b','#ffd34d','#2fbf5b','#2b6be0','#ff8a1a','#fff'][(i+y)%6],3)).join('')).join('')+
+   r(20,20,120,26,'#2fbf5b',6)+T(80,38,'CHECKOUT 3',12,'#fff')+
+   P(70,175,{s:.9,sh:'#2fbf5b',h:HC.red,hs:'bob',lip:1,l:[30,-60],rr:[40,-56]})+
+   r(10,135,200,80,'#4a5568',4)+r(10,128,200,12,'#333',3)+r(30,102,40,26,'#888',3)+r(36,106,28,12,'#9fd2ff',2)+
+   r(100,116,16,12,'#ffd34d',2)+r(122,112,14,16,'#e23b3b',2)+c(150,120,8,'#ff8a1a')+r(166,110,14,18,'#fff',2)+
+   P(260,245,{sh:'#2b6be0',pa:'#30343c',h:HC.brown,hs:'short',beard:1,l:[-34,-90],rr:[-10,-96],mouth:'flat',extra:r(-44,-110,40,14,'#fff',2)+T(-24,-99,'£58.40',8)})+
+   p('M290 150h80l-10 50h-60z','#ccc',3)+c(306,214,8,'#333')+c(356,214,8,'#333')+bag(315,152,'#ffd34d')+bag(345,152,'#fff'),
+ vocab:[['checkout / till','caja'],['cashier','cajero'],['receipt','tíquet'],['shopping trolley','carro de la compra'],['conveyor belt','cinta transportadora'],['to pay by card','pagar con tarjeta'],['groceries','comestibles, la compra']],
+ model:"This photo shows a supermarket checkout. On the left, a cashier with short red hair is scanning the products on the conveyor belt: some fruit, a carton of milk and a few other things. On the right, a man with a beard is looking at a long receipt, and he doesn't look very happy, probably because the shopping was more expensive than he expected. Behind him there's a trolley with two full bags, so he must be doing the weekly shop. In the background there are shelves full of products. These days food prices have gone up a lot, so I can understand how he feels."},
+{id:'housework',title:'Doing the housework',
+ svg:()=>`<rect width="400" height="260" fill="#f6efe3"/><rect y="200" width="400" height="60" fill="#b9a587"/>`+e(200,232,150,18,'#7b5cff')+
+   r(250,70,130,10,'#8a5a2b',2)+r(260,44,16,26,'#2b6be0',2)+r(280,50,14,20,'#e23b3b',2)+r(298,40,16,30,'#ffd34d',2)+win(30,25,90,70)+
+   r(20,140,110,50,'#2fbf5b',14)+r(10,120,20,70,'#2fbf5b',8)+r(120,120,20,70,'#2fbf5b',8)+
+   P(200,240,{sh:'#ff8a1a',pa:'#2b6be0',h:HC.light,hs:'short',l:[-24,-60],rr:[30,-60],extra:L(-24,-60,-60,10,'#555',4)+r(-80,4,40,14,'#e23b3b',6)+c(-60,18,5,'#333')})+
+   P(330,200,{s:.95,sh:'#fff',pa:'#30343c',h:HC.blond,hs:'pony',lip:1,l:[-24,-56],rr:[22,-136],extra:L(22,-136,30,-150,'#8a5a2b',3)+p('M24 -160l12 4-4 12-12-4z','#ffd23d',2)})+
+   P(90,250,{s:.6,sh:'#ffd34d',pa:'#e23b3b',h:HC.blond,hs:'short',l:[-26,-30],rr:[26,-30],mouth:'o'})+r(110,218,40,30,'#c58b52',3)+c(122,214,6,'#e23b3b')+r(132,206,10,10,'#2b6be0',2),
+ vocab:[['to do the housework','hacer las tareas de casa'],['to hoover / vacuum','pasar la aspiradora'],['to dust','quitar el polvo'],['to tidy up','ordenar, recoger'],['chores','tareas'],['carpet / rug','alfombra'],['to share the chores','repartirse las tareas']],
+ model:"This picture shows a family doing the housework together on what looks like a Saturday morning. In the middle, a man is hoovering the carpet, and he seems to be in a good mood. On the right, a woman is standing on her tiptoes and dusting the shelves with a feather duster. In the foreground, a little boy is putting his toys away in a box, although he looks a bit surprised, as if he didn't really want to help. There's a green sofa on the left and a window behind it. I think it's important to share the chores at home, so that nobody has to do everything."},
+{id:'doctor',title:'At the doctor\'s',
+ svg:()=>`<rect width="400" height="260" fill="#e3f1f3"/><rect y="205" width="400" height="55" fill="#a9c3c7"/>`+
+   r(320,20,60,80,'#fff',3)+T(350,42,'E',16)+T(350,60,'F P',11)+T(350,74,'T O Z',8)+T(350,86,'L P E D',6)+
+   r(20,20,80,90,'#fff',4)+p('M60 20v90','none',3)+p('M45 50h10M50 45v10','#e23b3b',4)+
+   P(250,236,{sit:1,sh:'#7cc8ff',coat:'#fff',steth:1,h:HC.brown,hs:'bob',gl:1,l:[-34,-72],rr:[-14,-78],extra:r(-48,-92,22,30,'#fff',2)+L(-14,-78,-22,-70,'#2b6be0',2)})+
+   r(160,165,200,14,'#5a3a22',3)+r(170,178,180,40,'#7a5230',3)+r(310,145,40,22,'#ddd',3)+
+   L(80,196,80,238,'#333',5)+L(124,196,124,238,'#333',5)+r(68,186,64,12,'#2b6be0',4)+
+   P(100,236,{sit:1,sh:'#ffd34d',h:HC.blond,hs:'short',l:[-20,-104],rr:[24,-60],mouth:'o',extra:L(4,-100,12,-92,'#fff',3)+p('M-22 -130q-4-8 2-10M-28 -122q-6-6 0-10','none',2)}),
+ vocab:[['GP / family doctor','médico de cabecera'],['patient','paciente'],['symptoms','síntomas'],['to have a temperature','tener fiebre'],['prescription','receta'],['to feel under the weather','estar pachucho'],['stethoscope','estetoscopio']],
+ model:"In this photo a patient is at the doctor's. On the left, a young man with a thermometer in his mouth is holding his head, so he must have a terrible headache or a temperature. He looks really unwell, as if he had the flu. On the right, the doctor, a woman in a white coat with glasses, is sitting at her desk and writing a prescription. There's an eye chart on the wall and a first-aid cabinet in the corner. I imagine she'll tell him to stay in bed and drink plenty of water. Fortunately, I rarely get ill, but when I do, I try not to take too many medicines."},
+{id:'homeoffice',title:'Working from home',
+ svg:()=>`<rect width="400" height="260" fill="#efe6d8"/><rect y="205" width="400" height="55" fill="#b07a45"/>`+
+   win(260,20,120,90)+r(20,30,90,10,'#8a5a2b',2)+r(28,6,14,24,'#e23b3b',2)+r(46,10,12,20,'#2b6be0',2)+r(62,4,16,26,'#2fbf5b',2)+r(20,80,90,10,'#8a5a2b',2)+plant(60,80)+
+   P(165,236,{sit:1,sh:'#7b5cff',h:HC.blond,hs:'long',lip:1,l:[-10,-80],rr:[24,-68],extra:p('M-20 -110q0-26 20-26t20 26','none',3)+r(-24,-114,8,12,'#333',3)+L(-20,-104,-8,-96,'#333',2)})+
+   r(80,170,250,12,'#5a3a22',3)+L(100,182,100,240,'#5a3a22',6)+L(310,182,310,240,'#5a3a22',6)+
+   p('M214 170l4-36h74l4 36z','#333',3)+r(222,138,66,28,'#9fd2ff',2)+c(240,148,6,'#f4cdaa')+c(270,148,6,'#f8dcc4')+r(234,154,12,10,'#2b6be0',3)+r(264,154,12,10,'#e23b3b',3)+
+   cup(120,170,'#ffd34d')+
+   P(330,250,{s:.6,sh:'#2fbf5b',pa:'#2b6be0',h:HC.light,hs:'short',mouth:'grin',l:[-30,-100],rr:[30,-100],extra:r(-36,-130,72,40,'#fff',3)+p('M-24 -112l10-10 8 6 12-10','none',2)+c(16,-120,5,'#ffd34d')}),
+ vocab:[['to work from home','teletrabajar'],['video call','videollamada'],['headset','auriculares con micro'],['to be on mute','tener el micro silenciado'],['to interrupt','interrumpir'],['work-life balance','conciliación'],['flexible hours','horario flexible']],
+ model:"This picture shows a woman working from home. She's sitting at her desk in front of a laptop and wearing a headset, so she's probably on a video call with her colleagues; you can see two faces on the screen. On the right, a little boy is holding up a drawing to show her, and he looks very proud of it, but he's interrupting her meeting! There's a cup of coffee on the desk, some books on the shelves and a big window behind her. Working from home has lots of advantages, like not having to commute, but it can be hard to concentrate when you have children."}
 ];
 return S.map(x=>({...x,html:`<svg viewBox="0 0 400 260" role="img" aria-label="${x.title}" xmlns="http://www.w3.org/2000/svg">${x.svg()}</svg>`}));
 })();
@@ -586,7 +717,6 @@ return S.map(x=>({...x,html:`<svg viewBox="0 0 400 260" role="img" aria-label="$
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let D=null,rec=null;
 function picOrder(){const seen=S.pics||{};return shuffle(PICS.map(p=>p.id)).sort((a,b)=>(seen[a]||0)-(seen[b]||0))}
-function micStop(){if(rec){try{rec.stop()}catch(e){}rec=null}}
 function renderPics(){
   if(!D)D={order:picOrder(),i:0,pic:null,voice:false,text:'',res:null};
   if(!D.pic)D.pic=PICS.find(p=>p.id===D.order[D.i%D.order.length]);
@@ -606,32 +736,185 @@ function drawEditor(){
   $('#pwork').innerHTML=`<label class="plab" for="desc">Cuenta qué ves, en inglés <span id="wc">0 palabras</span></label>
   <textarea id="desc" rows="6" lang="en" autocapitalize="sentences" spellcheck="false" placeholder="In this picture I can see…">${esc(D.text)}</textarea>
   <button class="mic" id="mic" type="button">${micIcon}<span>Hablar en inglés</span></button>
+  <div class="acc" id="acc"${SR?'':' hidden'}><span>Acento</span><button type="button" data-a="en-GB" class="${accent()==='en-GB'?'on':''}">Británico</button><button type="button" data-a="en-US" class="${accent()==='en-US'?'on':''}">Americano</button></div>
   <p class="msg" id="pmsg">${SR?'':'Tu navegador no deja dictar aquí: toca el micrófono del teclado y habla en inglés.'}</p>
   <button class="btn" id="pchk" disabled>Corregir</button>
-  <p class="how"><b>Consejo B2.</b> Di dónde está cada cosa (<i>in the foreground, on the left</i>), qué hacen (<i>she's holding…</i>), especula (<i>he might be…, it looks as if…</i>) y termina con tu opinión. Intenta llegar a 60 palabras.</p>`;
+  <p class="how"><b>Consejo B2.</b> Di dónde está cada cosa (<i>in the foreground, on the left</i>), qué hacen (<i>she's holding…</i>), especula (<i>he might be…, it looks as if…</i>) y termina con tu opinión. Intenta llegar a 60 palabras.${SR?' Hablando, puedes hacer pausas: sigo escuchando hasta que toques el micro. Di <i>full stop</i> para poner punto.':''}</p>`;
   const t=$('#desc'),upd=()=>{D.text=t.value;const n=wc(t.value);$('#wc').textContent=n+(n===1?' palabra':' palabras');$('#wc').style.color=n>=60?'var(--ok)':'';$('#pchk').disabled=n<3};
   t.oninput=upd;upd();
   $('#mic').onclick=()=>toggleMic(t,upd);if(!SR)$('#mic').hidden=true;
+  document.querySelectorAll('#acc button').forEach(b=>b.onclick=()=>{S.acc=b.dataset.a;save();voice=null;document.querySelectorAll('#acc button').forEach(x=>x.classList.toggle('on',x===b));if(rec){micStop();$('#pmsg').textContent='Acento cambiado: toca el micro para seguir.'}});
   $('#pchk').onclick=()=>{micStop();correct()};
 }
 const spkIcon=`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>`;
 const micIcon=`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>`;
+const accent=()=>S.acc==='en-US'?'en-US':'en-GB';
+/* Dictado: sigue escuchando hasta que toques (se reinicia solo si el navegador corta tras una pausa),
+   no pierde la última frase al parar, quita las repeticiones de iPhone/Android y entiende «full stop», «comma» y «question mark». */
+const spoken=x=>x.replace(/\s*\b(full stop|period)\b/gi,'.').replace(/\s*\bcomma\b/gi,',').replace(/\s*\bquestion mark\b/gi,'?').replace(/\s*\bexclamation mark\b/gi,'!').replace(/\bi\b/g,'I').replace(/([.!?]\s+)([a-z])/g,(_,a,b)=>a+b.toUpperCase());
+const sentence=x=>{x=spoken(x.trim());if(!x)return '';x=x[0].toUpperCase()+x.slice(1);return /[.!?,]$/.test(x)?x.replace(/,$/,'.'):x+'.'};
+function joinParts(list){const out=[];for(let s of list){s=s.trim();if(!s)continue;const l=out[out.length-1],a=s.toLowerCase(),b=(l||'').toLowerCase();
+  if(l&&a.startsWith(b))out[out.length-1]=s;else if(!l||!b.endsWith(a))out.push(s)}return out.join(' ')}
+function micStop(){const st=rec;if(!st)return;st.on=false;try{st.sr&&st.sr.stop()}catch(e){}setTimeout(()=>st.finish(),1500)}
 function toggleMic(t,upd){
   if(rec){micStop();return}
-  try{rec=new SR()}catch(e){$('#pmsg').textContent='No puedo usar el micrófono aquí: usa el del teclado.';return}
-  const r=rec,base=t.value.trim(),btn=$('#mic');
-  r.lang='en-GB';r.continuous=true;r.interimResults=true;
-  r.onresult=e=>{let s='';for(let i=0;i<e.results.length;i++)s+=e.results[i][0].transcript+' ';t.value=(base?base+' ':'')+s.replace(/\s+/g,' ').trim();upd()};
-  r.onerror=e=>{$('#pmsg').textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'Necesito permiso para el micrófono (Ajustes > Safari > Micrófono). También puedes usar el del teclado.':e.error==='no-speech'?'No te he oído. Toca otra vez y habla.':''};
-  r.onend=()=>{if(rec===r)rec=null;btn.classList.remove('on');btn.querySelector('span').textContent='Hablar en inglés';
-    let v=t.value.trim();if(v&&v!==base){v=v.charAt(0).toUpperCase()+v.slice(1);if(!/[.!?]$/.test(v))v+='.';t.value=v;upd()}};
-  try{r.start();D.voice=true;btn.classList.add('on');btn.querySelector('span').textContent='Escuchando… toca para parar';$('#pmsg').textContent=''}catch(e){rec=null}
+  if(!SR)return;
+  const btn=$('#mic'),msg=$('#pmsg'),st={on:true,base:t.value.trim(),segs:[],cur:'',t0:Date.now(),miss:0,done:false};
+  const text=()=>[st.base,...st.segs.map(sentence),spoken(st.cur)].filter(Boolean).join(' ');
+  const label=()=>{const s=Math.floor((Date.now()-st.t0)/1000);btn.querySelector('span').textContent=`Escuchando ${Math.floor(s/60)}:${pad(s%60)} · toca para parar`};
+  st.finish=()=>{if(st.done)return;st.done=true;st.on=false;clearInterval(st.tick);if(rec===st)rec=null;
+    if(st.cur){st.segs.push(st.cur);st.cur=''}
+    t.readOnly=false;btn.classList.remove('on');btn.querySelector('span').textContent='Hablar en inglés';
+    if(document.body.contains(t)){t.value=[st.base,...st.segs.map(sentence)].filter(Boolean).join(' ');upd()}};
+  const fatal={'not-allowed':'Necesito permiso para el micrófono (Ajustes > Safari > Micrófono). También puedes usar el micrófono del teclado.','service-not-allowed':'Este navegador no deja dictar aquí: usa el micrófono del teclado.','audio-capture':'No encuentro el micrófono.','network':'El dictado necesita internet. Prueba con el micrófono del teclado.','language-not-supported':'Tu móvil no tiene este acento para dictar: prueba con el otro.'};
+  function begin(){
+    const r=new SR();st.sr=r;r.lang=accent();r.continuous=true;r.interimResults=true;r.maxAlternatives=1;
+    r.onresult=e=>{const fin=[],tmp=[];for(let i=0;i<e.results.length;i++)(e.results[i].isFinal?fin:tmp).push(e.results[i][0].transcript);
+      const f=joinParts(fin);let it=joinParts(tmp);if(f&&it.toLowerCase().startsWith(f.toLowerCase()))it=it.slice(f.length);
+      st.cur=(f+' '+it).replace(/\s+/g,' ').trim();st.miss=0;msg.textContent='';t.value=text();upd();t.scrollTop=t.scrollHeight};
+    r.onerror=e=>{if(fatal[e.error]){st.on=false;msg.textContent=fatal[e.error]}else if(e.error==='no-speech'&&++st.miss>=3){st.on=false;msg.textContent='No te oigo. Toca el micro otra vez cuando quieras seguir.'}};
+    r.onend=()=>{if(st.sr!==r)return;if(st.cur){st.segs.push(st.cur);st.cur=''}
+      if(st.on&&rec===st)setTimeout(()=>{if(!st.on||rec!==st)return st.finish();try{begin()}catch(e){st.finish()}},200);else st.finish()};
+    r.start();
+  }
+  try{rec=st;begin()}catch(e){rec=null;msg.textContent='No puedo usar el micrófono aquí: usa el del teclado.';return}
+  D.voice=true;t.readOnly=true;btn.classList.add('on');label();st.tick=setInterval(label,1000);msg.textContent='';
 }
+/* ---------- Corrector local: fallos típicos de hispanohablantes en el B2 (funciona sin internet y completa a LanguageTool) ---------- */
+const ING=v=>/ie$/.test(v)?v.slice(0,-2)+'ying':/[^aeiou]e$/.test(v)&&v!=='be'?v.slice(0,-1)+'ing':/^(sit|run|swim|get|put|shop|stop|chat|plan|begin|cut|hit|jog|travel)$/.test(v)?v+v.slice(-1)+'ing':v+'ing';
+const S3=v=>/(s|sh|ch|x|o)$/.test(v)?v+'es':/[^aeiou]y$/.test(v)?v.slice(0,-1)+'ies':v==='have'?'has':v+'s';
+const VB='look|seem|want|need|like|think|know|wear|hold|play|work|live|go|try|feel|stand|love|prefer|enjoy|carry|read|smile|hope|look|watch|wait|seem|appear|sit|eat|drink|talk|walk|speak|cook|run|buy|pay|make|take|give|show|point|use|smell|laugh|study|travel|come|get|say|mean|cost|teach|write|clean|serve|order|check|hand|lift|hate|wish|remind|ask|help|keep';
+const VBn=new Set(VB.split('|'));
+const VS=new Map(VB.split('|').map(v=>[S3(v),v]));
+const NUMW='a|an|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty|several|many|a few|\\d+';
+const MODAL='can|could|must|should|might|may|will|would|shall|can\'t|cannot|couldn\'t|mustn\'t|shouldn\'t|won\'t|wouldn\'t|mightn\'t';
+const AUXQ=/^(does|did|do|doesn't|didn't|will|can|could|would|should|might|may|must|let|lets|make|makes|made|help|helps|to|see|saw|watch|hear|heard)$/i;
+const MK='\u0000';
+const ADJ='happy|sad|tired|angry|worried|busy|relaxed|nervous|bored|excited|surprised|stressed|upset|calm|friendly|young|old|expensive|cheap|cold|hot|warm|interesting|delicious|comfortable|serious|concentrated|focused|confused|lost|annoyed|ill|sick|unwell|pleased|proud|scared|frightened|exhausted|satisfied|disappointed|uncomfortable|crowded|busy|nice|lovely|good|bad|fun|funny|new|clean|dirty|quiet|noisy|full|empty|hungry|thirsty|cosy|cozy|professional|elegant|smart|modern|great|beautiful|ugly|easy|difficult|hard|strange|weird';
+const CMP={better:1,worse:1,bigger:1,smaller:1,older:1,younger:1,cheaper:1,taller:1,shorter:1,larger:1,easier:1,happier:1,busier:1,nicer:1,faster:1,slower:1,longer:1,stronger:1,harder:1,warmer:1,colder:1,hotter:1,richer:1,poorer:1,healthier:1,prettier:1,funnier:1,quieter:1,later:1,earlier:1,closer:1,further:1,farther:1};
+const JOBS='teacher|doctor|nurse|waiter|waitress|student|engineer|receptionist|chef|cook|lawyer|manager|pilot|cashier|journalist|architect|actor|actress|dentist|vet|mechanic|plumber|firefighter|police officer|shop assistant|businessman|businesswoman|secretary|accountant|designer|programmer|pianist|musician|singer|writer|farmer';
+const cap=(src,rep)=>src&&/^[A-Z]/.test(src)&&rep?rep[0].toUpperCase()+rep.slice(1):rep;
+const G='Gramática',PR='Preposición',VO='Vocabulario',OR='Orden y forma';
+/* Cada regla: [regex, tipo, mensaje, arreglo]. El arreglo recibe el match y devuelve [desde, hasta, cambio] dentro del match,
+   o solo el texto que sustituye a todo el match; null = no es un fallo. Si cambio es null, solo se marca. */
+const RULES=[
+ [/\b(he|she|it)\s+(have)\b/gi,G,'Con he/she/it, el verbo lleva -s: <i>has</i>.',(m,t,i)=>prevWord(t,i).match(AUXQ)?null:[m[1].length+1,m[0].length,'has']],
+ [/\b(he|she|it)\s+(don't|dont|do not)\b/gi,G,'Con he/she/it se usa <i>doesn\'t</i>.',(m,t,i)=>prevWord(t,i).match(AUXQ)?null:[m[1].length+1,m[0].length,/not/.test(m[2])?'does not':'doesn\'t']],
+ [/\b(he|she|it|the (?:man|woman|boy|girl|dog|waiter|waitress|teacher|doctor|receptionist|cashier|customer|lady|guy|child|baby|cat|chef|pianist|patient|candidate|interviewer|presenter)|everybody|everyone|somebody|someone|nobody|no one|my (?:mother|father|friend|brother|sister))\s+([a-z]+)\b/gi,G,'Tercera persona del singular: el verbo lleva -s (<i>she looks, he wants…</i>).',
+  (m,t,i)=>{const v=m[2].toLowerCase();if(!VBn.has(v)||prevWord(t,i).match(AUXQ))return null;return [m[0].length-m[2].length,m[0].length,S3(v)]}],
+ [new RegExp(`\\b(?:a|an|one|the|this|that)\\s+(?:[a-z]+\\s+)?(?:man|woman|boy|girl|person|waiter|waitress|lady|guy|child|customer|teacher|doctor|chef|receptionist|cashier|patient|candidate|interviewer|passenger|tourist|dog)\\s+(?:who|that)\\s+(${VB})\\b`,'gi'),G,'<i>Who</i> se refiere a una persona (singular): el verbo lleva -s.',m=>{const v=m[1].toLowerCase();return [m[0].length-v.length,m[0].length,S3(v)]}],
+ [/\b(I|you|we|they)\s+(has|does|doesn't|is|was|looks|seems|wants|needs|goes|likes|thinks|knows|wears)\b/gi,G,'El verbo no concuerda con el sujeto.',(m,t,i)=>{const I=m[1].toLowerCase()==='i';m[2]=m[2].toLowerCase();if(I&&m[2]==='was')return null;if(prevWord(t,i).match(/^(do|does|did|is|are|was|were|have|has|why|how|where|what|when|can|could|will|would|should|might|may|must)$/i))return null;
+   const fx={has:'have',does:'do',"doesn't":"don't",is:I?'am':'are',was:'were',looks:'look',seems:'seem',wants:'want',needs:'need',goes:'go',likes:'like',thinks:'think',knows:'know',wears:'wear'}[m[2]];return [m[1].length+1,m[0].length,fx]}],
+ [/\b(he|she|it)\s+(are|am)\b/gi,G,'Con he/she/it se usa <i>is</i>.',m=>[m[1].length+1,m[0].length,'is']],
+ [/\b(people|children|police|men|women)\s+(is|was|has|doesn't|looks|seems|wants|needs|likes|thinks|goes|wears|feels)\b/gi,G,'<i>People, children, men, women</i> son plurales: el verbo va en plural.',m=>[m[1].length+1,m[0].length,{is:'are',was:'were',has:'have',"doesn't":"don't"}[m[2].toLowerCase()]||VS.get(m[2].toLowerCase())||m[2].replace(/s$/,'')]],
+ [/\b(everybody|everyone|somebody|someone|nobody|anybody|anyone|each person)\s+(are|have|were|don't)\b/gi,G,'<i>Everybody, someone, nobody…</i> van con el verbo en singular.',m=>[m[1].length+1,m[0].length,{are:'is',have:'has',were:'was',"don't":"doesn't"}[m[2].toLowerCase()]]],
+ [new RegExp(`\\bthere(?:\\s+(is|was)|('s))\\s+(?=(?:two|three|four|five|six|seven|eight|nine|ten|several|many|a few|some \\w+[^s]s\\b|lots of (?:people|children|\\w+[^s]s\\b)|a lot of (?:people|children|\\w+[^s]s\\b)|\\d+))`,'gi'),G,'Con plural: <i>there are / there were</i>.',m=>cap(m[0],/was/i.test(m[1]||'')?'there were ':'there are ')],
+ [/\bthere\s+(are|were)\s+(a|an|one)\s+(?!lot\b|few\b|couple\b|number\b|group\b|bunch\b|pair\b|variety\b|range\b|series\b|crowd\b)/gi,G,'Con singular: <i>there is / there was</i>.',m=>{const k=m[0].indexOf(m[1]);return [k,k+m[1].length,m[1].toLowerCase()==='are'?'is':'was']}],
+ [/\b(a|an|one)\s+people\b/gi,G,'<i>People</i> es plural. Una persona = <i>a person</i>.',()=>'a person'],
+ [/\bpersons\b/gi,VO,'Lo normal es <i>people</i>.',()=>'people'],
+ [/\b(peoples|childrens|womans|womens|mans|foots|tooths|informations|advices|furnitures|luggages|homeworks|equipments|knowledges|evidences|feedbacks|staffs|traffics|moneys|breads|fruits|rubbishes|accommodations|researches)\b/gi,G,'Esa palabra no lleva -s en inglés (o su plural es irregular).',m=>({peoples:'people',childrens:'children',womans:'women',womens:'women',mans:'men',foots:'feet',tooths:'teeth',fruits:'fruit'}[m[1].toLowerCase()]||m[1].replace(/e?s$/i,'').replace(/ie$/,'y'))],
+ [/\b(an?)\s+(information|advice|furniture|luggage|homework|equipment|news|bread|accommodation|traffic|money|rubbish)\b/gi,G,'Es incontable: no lleva <i>a/an</i>. Usa <i>some</i> o <i>a piece of</i>.',m=>'some '+m[2]],
+ [/\bmuch\s+(people|children|cars|things|tourists|customers|passengers|friends|books|clothes|products|shops|questions|problems|tables|chairs|men|women|times)\b/gi,G,'Con plurales contables se usa <i>many</i> (o <i>a lot of</i>).',m=>[0,4,cap(m[0],'many')]],
+ [/\bless\s+(people|children|cars|things|tourists|customers|passengers|friends|books|products|shops|questions|problems|mistakes|words|jobs|options)\b/gi,G,'Con plurales contables, mejor <i>fewer</i>.',m=>[0,4,cap(m[0],'fewer')]],
+ [/\b(more|most)\s+(better|worse|bigger|smaller|older|younger|cheaper|taller|shorter|larger|easier|happier|busier|nicer|faster|slower|longer|stronger|harder|warmer|colder|hotter|best|worst|biggest|easiest|happiest)\b/gi,G,'Doble comparativo: sobra <i>more/most</i>.',m=>m[2]],
+ [/\bmore\s+(good|bad)\b/gi,G,'Comparativo irregular.',m=>m[1].toLowerCase()==='good'?'better':'worse'],
+ [new RegExp(`\\b(${Object.keys(CMP).join('|')}|more (?:${ADJ})|less (?:${ADJ}))\\s+(that|then)\\b`,'gi'),G,'Para comparar se usa <i>than</i>.',m=>[m[0].length-m[2].length,m[0].length,'than']],
+ [/\b(am|is|are|'m|'s|'re)\s+agree\b/gi,G,'<i>Agree</i> es un verbo: <i>I agree</i>, no <i>I am agree</i>.',m=>[0,m[0].length,(/^'/.test(m[1])?' ':'')+(/^(is|'s)$/i.test(m[1])?'agrees':'agree')]],
+ [/\b(depend|depends|depended|depending)\s+of\b/gi,PR,'<i>Depend on</i>, no <i>depend of</i>.',m=>[m[1].length+1,m[0].length,'on']],
+ [/\b(explain|explains|explained|explaining)\s+(me|him|her|us|them)\b/gi,PR,'<i>Explain something to someone</i>: <i>explain to me</i>.',m=>[m[1].length+1,m[1].length+1,'to ']],
+ [/\b(said|say|says)\s+(me|him|her|us|them)\b/gi,VO,'<i>Say</i> no lleva persona detrás: usa <i>tell</i> (<i>told him</i>) o <i>say to him</i>.',m=>[0,m[1].length,{said:'told',say:'tell',says:'tells'}[m[1].toLowerCase()]]],
+ [/\b(listen|listens|listened|listening)\s+(?=(music|the|a|an|my|his|her|their|our|your|him|them|me|it|this|that|some|songs?)\b)/gi,PR,'<i>Listen to</i> algo o a alguien.',m=>m[0]+'to '],
+ [/\b(wait|waits|waited|waiting)\s+(?=(the|his|her|their|my|your|our|him|them|me|us|this|that)\b)(?!the same)/gi,PR,'<i>Wait for</i> algo o a alguien.',m=>m[0]+'for '],
+ [/\b(look|looks|looked|looking)\s+(?=(the|his|her|their|my|your|our|him|them|me|us|this|that|these|those)\b)(?!the same\b)/gi,PR,'Para mirar algo: <i>look at</i>.',m=>m[0]+'at '],
+ [/\b(arrive|arrives|arrived|arriving)\s+to\b/gi,PR,'<i>Arrive at</i> (un sitio concreto) o <i>arrive in</i> (ciudad, país).',m=>[m[1].length+1,m[0].length,'at']],
+ [/\bmarried\s+with\b/gi,PR,'<i>Married to</i> alguien.',m=>[8,m[0].length,'to']],
+ [/\b(discuss|discusses|discussed|discussing)\s+about\b/gi,PR,'<i>Discuss</i> no lleva <i>about</i>.',m=>m[1]],
+ [/\b(enter|enters|entered|entering)\s+(in|into)\b/gi,PR,'<i>Enter</i> no lleva preposición: <i>enter the room</i>.',m=>m[1]],
+ [/\b(go|goes|went|going|gone|come|comes|came|coming|get|gets|got|getting|arrive|arrived|return|returned|walk|walking|drive|driving)\s+to\s+home\b/gi,PR,'<i>Go home, get home</i>: sin <i>to</i>.',m=>m[1]+' home'],
+ [/\b(go|goes|went|going)\s+to\s+(shopping|swimming|running|dancing|fishing|skiing|jogging|hiking|camping|sightseeing)\b/gi,PR,'<i>Go shopping, go swimming…</i>: sin <i>to</i>.',m=>m[1]+' '+m[2]],
+ [/\b(go|goes|went|going|travel|travels|travelled|traveled|travelling|traveling|come|comes|came|get|gets|got|arrive|arrived)\s+(in|with)\s+(car|train|bus|plane|bike|taxi|metro|underground|tube|coach|boat)\b/gi,PR,'Medio de transporte: <i>by car, by train…</i>',m=>[m[1].length+1,m[1].length+1+m[2].length,'by']],
+ [/\bin\s+(home|house)\b(?!\s+(of|where|that|with))/gi,PR,'En casa = <i>at home</i>.',m=>cap(m[0],'at home')],
+ [new RegExp(`\\b(${MODAL})\\s+to\\s+(?=[a-z])`,'gi'),G,'Después de un modal (<i>can, must, should, might…</i>) el verbo va sin <i>to</i>.',m=>m[1]+' '],
+ [new RegExp(`\\b(${MODAL})\\s+(is|are|am|was|were|has|does|${[...VS.keys()].join('|')})\\b`,'gi'),G,'Después de un modal va el infinitivo sin <i>to</i>: <i>he might be, she must have…</i>',m=>{const v=m[2].toLowerCase();return [m[1].length+1,m[0].length,/^(is|are|am|was|were)$/.test(v)?'be':v==='has'?'have':v==='does'?'do':VS.get(v)]}],
+ [/\bto\s+can\b/gi,G,'<i>Can</i> no tiene infinitivo: <i>to be able to</i>.',()=>'to be able to'],
+ [/\b(enjoy|enjoys|enjoyed|enjoying|avoid|avoids|avoided|suggest|suggests|suggested|finish|finishes|finished|mind|consider|considered|practise|practice|imagine|recommend)\s+to\s+([a-z]+)\b/gi,G,'Este verbo va con <i>-ing</i>: <i>enjoy cooking, avoid going…</i>',m=>m[1]+' '+ING(m[2].toLowerCase())],
+ [/\b(let|lets|make|makes|made)\s+(me|him|her|us|them|you|it)\s+to\s+/gi,G,'<i>Let/make someone do</i>: sin <i>to</i>.',m=>m[1]+' '+m[2]+' '],
+ [/\b(want|wants|wanted|would like)\s+that\s+(I|you|he|she|we|they|him|her|it|the \w+)\b/gi,G,'En inglés no se dice <i>want that…</i>: <i>I want you to come</i>.',()=>MK],
+ [/\blook(s|ed|ing)?\s+forward\s+to\s+(see|meet|go|hear|visit|have|be|travel|work|start|get|eat|try|come)\b/gi,G,'<i>Look forward to</i> + <i>-ing</i>.',m=>[m[0].length-m[2].length,m[0].length,ING(m[2].toLowerCase())]],
+ [new RegExp(`\\bsince(?=\\s+(?:${NUMW})\\s+(?:years?|months?|weeks?|days?|hours?|minutes?)\\b|\\s+(?:ages|a long time|a while)\\b)`,'gi'),PR,'Para la duración se usa <i>for</i>: <i>for two hours</i>. <i>Since</i> va con el momento de inicio: <i>since 9 o\'clock</i>.',m=>cap(m[0],'for')],
+ [new RegExp(`\\bduring(?=\\s+(?:${NUMW})\\s+(?:years?|months?|weeks?|days?|hours?|minutes?)\\b)`,'gi'),PR,'Para cuánto dura algo se usa <i>for</i>.',m=>cap(m[0],'for')],
+ [/\b(in|at)\s+the\s+(left|right)\b(?!\s*-?\s*(hand|corner|time|moment|place|answer|way|person|people|thing|size|price|track|direction|choice|decision|one|ones|word|words|side|order)\b)/gi,PR,'Lados: <i>on the left, on the right</i>.',m=>[0,m[1].length,cap(m[1],'on')]],
+ [/\b(at|on)\s+the\s+(foreground|background)\b|\b(on)\s+the\s+(picture|photo|photograph|image)\b/gi,PR,'Se dice <i>in the foreground, in the background, in the middle, in the picture</i>.',m=>[0,(m[1]||m[3]).length,cap(m[0],'in')]],
+ [/\bin\s+the\s+(top|bottom)\b(?!\s+(left|right|corner|half|part|of the (left|right)))/gi,PR,'Arriba / abajo en la imagen: <i>at the top, at the bottom</i>.',m=>[0,2,cap(m[0],'at')]],
+ [/\bnear\s+of\s+/gi,PR,'<i>Near</i> va sin preposición: <i>near the door</i>.',m=>'near '],
+ [/\bnext\s+(of|the|a|an|him|her|them)\b/gi,PR,'Al lado de = <i>next to</i>.',m=>m[1].toLowerCase()==='of'?'next to':'next to '+m[1]],
+ [/\bin\s+front\s+(the|a|an|him|her|them|to|from)\b/gi,PR,'Delante de = <i>in front of</i>.',m=>/^(to|from)$/i.test(m[1])?'in front of':'in front of '+m[1]],
+ [/\bbehind\s+of\b/gi,PR,'<i>Behind</i> va sin <i>of</i>.',()=>'behind'],
+ [/\b(?:is|are|am|he's|she's|it's|they're|we're|you're|i'm|who's)\s+(wear|hold|sit|stand|smile|eat|drink|carry|wait|write|buy|sell|pay|laugh|take|give|make|enjoy|listen|speak|explain|serve|look|talk|walk|cook|read|try|work|play|watch|sing|dance)\b/gi,G,'Presente continuo: <i>be</i> + <i>-ing</i> (<i>she\'s holding</i>).',m=>[m[0].length-m[1].length,m[0].length,ING(m[1].toLowerCase())]],
+ [/\b(he|she|it|they|we|you|i)\s+(?!(?:thing|nothing|something|anything|everything|king|ring|bring|sing|swing|spring|string|wing|sting|morning|evening|ceiling|during|building|wedding|clothing|sibling|pudding|being|sibling|bring)\b)([a-z]{2,}ing)\b/gi,G,'Falta el verbo <i>be</i>: <i>she\'s looking, they\'re talking</i>.',(m,t,i)=>{if(/^(see|saw|seen|watch|watched|hear|heard|imagine|keep|kept|find|found|notice|noticed|catch|caught|with|have|has|had|leave|left|let|made|make|without|is|are|am|was|were|be|been|do|does|did|will|can|could|would|should|might|may|must)$/i.test(prevWord(t,i)))return null;
+   const be={he:"he's",she:"she's",it:"it's",they:"they're",we:"we're",you:"you're",I:"I'm"}[m[1].toLowerCase()==='i'?'I':m[1].toLowerCase()];return [0,m[1].length,cap(m[1],be)]}],
+ [new RegExp(`\\b(look|looks|looked|looking|seem|seems|seemed|seeming)\\s+like\\s+(?:(?:very|quite|really|a bit|so|rather|pretty|extremely|a little)\\s+)?(${ADJ})\\b`,'gi'),G,'Con un adjetivo, sin <i>like</i>: <i>she looks tired</i>. <i>Look like</i> va con un nombre: <i>looks like a model</i>.',m=>[m[1].length,m[1].length+5,'']],
+ [/\b(make|makes|made|making)\s+(?:a\s+|some\s+|the\s+)?(photos?|sports?|exercise|homework|the shopping|the housework|housework|the washing-up|the cleaning|yoga|the ironing|a question|questions)\b/gi,VO,'<i>Take a photo, do sport, do exercise, do the shopping, ask a question…</i>',m=>{const o=m[2].toLowerCase();const take=/^photos?$/.test(o),ask=/question/.test(o);const v=m[1].toLowerCase();const conj=take?{make:'take',makes:'takes',made:'took',making:'taking'}:ask?{make:'ask',makes:'asks',made:'asked',making:'asking'}:{make:'do',makes:'does',made:'did',making:'doing'};return [0,m[1].length,cap(m[1],conj[v])]}],
+ [/\b(do|does|did|doing|done)\s+(a mistake|mistakes|a noise|noise|a cake|a decision|a phone call|a call|friends|money|a reservation|a booking|the bed|a plan|plans|an effort|progress|a list)\b/gi,VO,'Aquí el verbo es <i>make</i>: <i>make a mistake, make a decision, make friends…</i>',m=>[0,m[1].length,cap(m[1],{do:'make',does:'makes',did:'made',doing:'making',done:'made'}[m[1].toLowerCase()])]],
+ [/\b(don't|doesn't|didn't|can't|won't|isn't|aren't|wasn't|haven't|hasn't|couldn't)\s+(?:\w+\s+){0,2}?(nothing|nobody|nowhere|never|none)\b/gi,G,'Doble negación: con <i>n\'t</i> se usa <i>anything, anybody, anywhere, ever</i>.',m=>[m[0].length-m[2].length,m[0].length,{nothing:'anything',nobody:'anybody',nowhere:'anywhere',never:'ever',none:'any'}[m[2].toLowerCase()]]],
+ [/\bothers\s+(?=(people|things|children|men|women|students|customers|passengers|tourists|colleagues|friends|guests|cars|days|countries|places|ones)\b)/gi,G,'El adjetivo no lleva plural: <i>other people</i>.',m=>cap(m[0],'other ')],
+ [/\b(differents|importants|interestings|expensives|beautifuls|bigs|smalls|youngs|olds|greats)\s+(?=\w+s\b|people|children)/gi,G,'En inglés el adjetivo no tiene plural.',m=>m[1].slice(0,-1)+' '],
+ [/\b(the\s+(?:man|woman|boy|girl|waiter|waitress|teacher|doctor|receptionist|customer|cashier|people|children|family|couple|lady|guy|chef|pianist|patient|candidate)),?\s+(he|she|they|it)\s+(?=(is|are|has|have|was|were|looks|seems|'s|'re)\b)/gi,G,'Sobra el pronombre: el sujeto ya está dicho.',m=>m[1]+' '],
+ [/\b(has|have|had)\s+(?:about\s+|around\s+)?(\d+|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)\s+years\b(?!\s+(of|experience))/gi,G,'La edad va con <i>be</i>: <i>she\'s about 30 (years old)</i>.',()=>MK],
+ [/\b(have|has|had)\s+(hungry|thirsty|cold|hot|sleepy|afraid|scared|reason|right)\b/gi,G,'<i>Tener hambre, frío, razón…</i> = <i>be hungry, be cold, be right</i>.',()=>MK],
+ [/\bfor\s+to\s+([a-z]+)\b|\bfor\s+(buy|get|see|eat|pay|take|find|ask|meet|relax|learn|improve|catch|visit|try|pick|choose|make)\b/gi,G,'Para expresar finalidad: <i>to</i> + verbo (<i>to buy, to see</i>).',m=>'to '+(m[1]||m[2])],
+ [new RegExp(`\\b(think|believe|guess|suppose|imagine|because|although|if|when)\\s+(is|was)\\s+(?=(a|an|the|very|quite|really|so|too|more|necessary|possible|important|difficult|easy|clear|obvious|normal|true|impossible|probably|raining|sunny|cold|hot|late|early|${ADJ})\\b)`,'gi'),G,'Falta el sujeto: en inglés siempre hay que poner <i>it</i> (<i>I think it\'s…, because it\'s…</i>).',m=>[m[1].length+1,m[1].length+1,'it ']],
+ [/(^|[.!?]\s+)(Is|Was)\s+(?=(a|an|very|quite|really|probably|necessary|possible|important|difficult|easy|obvious|clear|normal|true|raining|sunny|cold|hot)\b)/g,G,'Falta el sujeto: <i>It is…</i>',m=>m[1]+'It '+m[2].toLowerCase()+' ',(m,t,i)=>{const end=t.slice(i).search(/[.!?]/);return end<0||t[i+end]!=='?'}],
+ [new RegExp(`\\b(is|am|I'm|he's|she's)\\s+(${JOBS})\\b`,'gi'),G,'Con profesiones hay que poner <i>a/an</i>: <i>she\'s a teacher</i>.',m=>[m[1].length+1,m[1].length+1,/^[aeiou]/i.test(m[2])?'an ':'a ']],
+ [/\b(every)\s+(days|weeks|years|mornings|nights|times|people|persons|weekends|months)\b/gi,G,'<i>Every</i> va con singular: <i>every day</i>.',m=>m[1]+' '+(m[2].toLowerCase()==='people'||m[2].toLowerCase()==='persons'?'person':m[2].replace(/s$/,''))],
+ [/\bthe\s+most\s+of\b/gi,G,'La mayoría de = <i>most of</i> (sin <i>the</i>).',(m,t,i)=>/^(make|makes|made|making)$/i.test(prevWord(t,i))?null:cap(m[0],'most of')],
+ [/\bmost\s+of\s+(people|children|men|women|tourists|customers)\b/gi,G,'En general: <i>most people</i> (sin <i>of</i>).',m=>cap(m[0],'most ')+m[1]],
+ [/\ba\s+lot\s+(?=(people|time|money|things|children|food|work|fun|friends|cars|clothes|noise|traffic|tourists|customers|passengers|products|books)\b)/gi,G,'Falta <i>of</i>: <i>a lot of people</i>.',m=>cap(m[0],'a lot of ')],
+ [/\bin\s+the\s+night\b(?!\s+(sky|before|of|air))/gi,PR,'Por la noche = <i>at night</i>.',m=>cap(m[0],'at night')],
+ [/\bon\s+the\s+(morning|afternoon|evening)\b(?!\s+of)/gi,PR,'<i>In the morning, in the afternoon, in the evening</i>.',m=>[0,2,cap(m[0],'in')]],
+ [/\bin my opinion,?\s+I think\b/gi,OR,'Sobra uno de los dos: <i>In my opinion,…</i> o <i>I think…</i>',m=>cap(m[0],'in my opinion,')],
+ [/\baccording to me\b/gi,VO,'<i>According to</i> no se usa para uno mismo: <i>in my opinion</i>.',m=>cap(m[0],'in my opinion')],
+ [/\b(assist|assists|assisted)\s+(to|at)\b/gi,VO,'Asistir a = <i>attend</i> (<i>assist</i> es ayudar).',m=>({assist:'attend',assists:'attends',assisted:'attended'}[m[1].toLowerCase()])],
+ [/\b(a)\s+(?=(apple|orange|umbrella|old|elderly|interesting|office|hour|airport|egg|empty|expensive|important|interview|english|email|e-mail|amazing|awful|honest|ice|engineer|actor|artist|elegant|outdoor|indoor|ugly|unusual|excellent|enormous)\b)/gi,OR,'Delante de sonido vocálico: <i>an</i>.',m=>cap(m[1],'an')+' '],
+ [/\b(an)\s+(?=(man|woman|person|table|big|small|young|beautiful|nice|good|bad|lovely|girl|boy|cup|dog|cat|house|car|bus|train|university|european|uniform|one|useful)\b)/gi,OR,'Delante de sonido consonántico: <i>a</i>.',m=>cap(m[1],'a')+' '],
+];
+function prevWord(t,i){const m=t.slice(0,i).match(/([A-Za-z']+)\s*$/);return m?m[1]:''}
+function localCheck(text){
+  const out=[];
+  for(const [re,type,msg,fix] of RULES){
+    re.lastIndex=0;let m;
+    while((m=re.exec(text))){
+      re.lastIndex=m.index+1;
+      let f;try{f=fix(m,text,m.index)}catch(e){f=null}
+      if(f==null)continue;
+      let off=m.index,len=m[0].length,rep=f;
+      if(Array.isArray(f)){off+=f[0];len=f[1]-f[0];rep=f[2]}
+      if(rep===MK)rep=null;else if(rep==null||text.substr(off,len)===rep)continue;
+      out.push({offset:off,length:len,message:msg,type,local:true,replacements:rep==null?[]:[{value:rep}]});
+    }
+  }
+  out.sort((a,b)=>a.offset-b.offset||b.length-a.length);
+  return out.filter((m,i,a)=>!a.slice(0,i).some(o=>overlap(o,m)));
+}
+const overlap=(a,b)=>a.offset<b.offset+Math.max(b.length,1)&&b.offset<a.offset+Math.max(a.length,1);
+const LTCAT={TYPOS:'Ortografía',CONFUSED_WORDS:'Palabra confundida',COLLOCATIONS:'Expresión',GRAMMAR:'Gramática',PUNCTUATION:'Puntuación',CASING:'Mayúsculas',SEMANTICS:'Sentido',NONSTANDARD_PHRASES:'Expresión',MISC:'Gramática',COMPOUNDING:'Ortografía'};
 async function grammar(text){
-  const body=new URLSearchParams({text,language:'en-GB',motherTongue:'es'});
-  const r=await tmo(fetch('https://api.languagetool.org/v2/check',{method:'POST',body}),12000);if(!r.ok)throw new Error(r.status);
-  const j=await r.json();
-  return (j.matches||[]).filter(m=>!(D.voice&&/CASING|PUNCTUATION|TYPOGRAPHY/.test(m.rule?.category?.id||'')));
+  const loc=localCheck(text);let lt=null,style=[];
+  try{
+    const body=new URLSearchParams({text,language:accent(),motherTongue:'es',level:'picky'});
+    const r=await tmo(fetch('https://api.languagetool.org/v2/check',{method:'POST',body}),12000);if(!r.ok)throw new Error(r.status);
+    lt=[];
+    for(const m of (await r.json()).matches||[]){
+      const cat=m.rule?.category?.id||'';
+      if(/TYPOGRAPHY/.test(cat)||D.voice&&/CASING|PUNCTUATION/.test(cat))continue;
+      if(/STYLE|REDUNDANCY|PLAIN_ENGLISH|WIKIPEDIA|GENDER_NEUTRALITY/.test(cat)){style.push(m);continue}
+      if(cat==='TYPOS'&&/^[A-Z]{2,}$|^[A-Z][a-z]+$/.test(text.substr(m.offset,m.length))&&m.offset>0&&!/[.!?]\s*$/.test(text.slice(0,m.offset)))continue;
+      if(loc.some(o=>overlap(o,m)))continue;
+      lt.push({...m,type:LTCAT[cat]||'Gramática'});
+    }
+  }catch(e){lt=null}
+  const all=[...loc,...(lt||[])].sort((a,b)=>a.offset-b.offset);
+  return {matches:all.filter((m,i,a)=>!a.slice(0,i).some(o=>overlap(o,m))),online:lt!=null,style:style.slice(0,3)};
 }
 const TIPS=[
   [/\b(in the (foreground|background|middle|centre|center|corner|distance)|on the (left|right)|next to|behind|in front of|at the (top|bottom|back))\b/i,'Sitúa las cosas: <i>in the foreground, in the background, on the left, next to…</i>'],
@@ -656,31 +939,38 @@ function tips(text){
 async function correct(){
   const text=$('#desc').value.trim();if(wc(text)<3)return;
   $('#pchk').disabled=true;$('#pchk').textContent='Corrigiendo…';
-  let matches=null;try{matches=await grammar(text)}catch(e){}
+  let g={matches:localCheck(text),online:false,style:[]};try{g=await grammar(text)}catch(e){}
   const n=wc(text);
-  D.res={text,matches,tips:tips(text),n};
+  D.res={text,matches:g.matches,online:g.online,style:g.style,tips:tips(text),n};
   S.pics=S.pics||{};if(!D.scored)S.pics[D.pic.id]=(S.pics[D.pic.id]||0)+1;
   const xp=D.scored?0:10+(n>=60?5:0);D.scored=true;D.res.xp=xp;if(xp)gainXp(xp);save();header();const tg=document.querySelector('.phead .tag');if(tg)tg.textContent=Object.values(S.pics).reduce((x,y)=>x+y,0)+' hechas';
   drawFeedback();$('#pwork').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function fixed(text,ms){let out='',at=0;for(const m of [...ms].sort((a,b)=>a.offset-b.offset)){if(m.offset<at)continue;const rep=m.replacements?.[0]?.value;out+=esc(text.slice(at,m.offset));out+=rep!=null?`<ins>${esc(rep)}</ins>`:`<mark>${esc(text.substr(m.offset,m.length))}</mark>`;at=m.offset+m.length}return out+esc(text.slice(at))}
+function ctxHtml(t,m){
+  const a=t.slice(0,m.offset).match(/(?:\S+\s+){0,3}$/)[0],b=t.slice(m.offset+m.length).match(/^(?:\s*\S+){0,3}/)[0];
+  const bad=t.substr(m.offset,m.length),rep=(m.replacements||[]).slice(0,2).map(x=>x.value).filter(x=>x!=null);
+  return `${a.length<m.offset?'…':''}${esc(a)}${bad?`<del>${esc(bad)}</del>`:''}${rep.length?`<ins>${esc(rep.join(' / '))}</ins>`:''}${esc(b)}${m.offset+m.length+b.length<t.length?'…':''}`;
+}
 function drawFeedback(){
-  const R=D.res,p=D.pic,ms=R.matches,ne=ms?ms.length:0,low=R.text.toLowerCase();
-  const head=ms==null?'Sin conexión para revisar la gramática':ne===0?'¡Sin fallos de gramática!':`${ne} ${ne===1?'cosa que corregir':'cosas que corregir'}`;
+  const R=D.res,p=D.pic,ms=R.matches||[],ne=ms.length,low=R.text.toLowerCase();
+  const head=ne===0?'¡Sin fallos de gramática!':`${ne} ${ne===1?'cosa que corregir':'cosas que corregir'}`;
   const used=v=>v.split('/').some(x=>{const w=norm(x).replace(/^to /,'').replace(/\(.*?\)/g,'').trim().split(' ')[0];return w&&low.includes(w.slice(0,Math.max(4,w.length-2)))});
-  $('#pwork').innerHTML=`<div class="coach">${mascot(ms&&ne===0?'mwow':ne>2?'msad':'m','pop')}<div class="say1"><small>CORRECCIÓN${R.xp?' · +'+R.xp+' XP':''}</small><b>${head}</b><span class="tag">${R.n} palabras</span></div></div>
+  $('#pwork').innerHTML=`<div class="coach">${mascot(ne===0?'mwow':ne>2?'msad':'m','pop')}<div class="say1"><small>CORRECCIÓN${R.xp?' · +'+R.xp+' XP':''}</small><b>${head}</b><span class="tag">${R.n} palabras</span></div></div>
   <div class="fb"><h3>Lo que dijiste</h3><p class="mine">${esc(R.text)}</p></div>
-  ${ms==null?`<div class="fb"><p class="msg">No he podido conectar con el corrector. Revisa tu internet y pulsa «Corregir otra vez».</p></div>`:''}
-  ${ne?`<div class="fb"><h3>Fallos</h3><ul class="errs">${ms.map(m=>{const bad=R.text.substr(m.offset,m.length),rep=m.replacements?.slice(0,2).map(x=>x.value).filter(x=>x!=null);return `<li><span><del>${esc(bad)}</del>${rep?.length?` → <ins>${esc(rep.join(' / '))}</ins>`:''}</span><small>${esc(m.message)}</small></li>`}).join('')}</ul></div>
-  <div class="fb"><h3>Tu texto corregido</h3><p class="mine">${fixed(R.text,ms)}</p></div>`:''}
-  ${R.tips.length?`<div class="fb"><h3>Para mejorar</h3><ul class="tips">${R.tips.map(t=>`<li>${t}</li>`).join('')}</ul></div>`:`<div class="fb"><h3>Para mejorar</h3><p>Has situado las cosas, especulado y dado tu opinión. ¡Así se hace en el B2!</p></div>`}
+  ${R.online?'':`<div class="fb"><p class="msg">Sin conexión con el corrector completo: he revisado solo los fallos típicos. Con internet, pulsa «Corregir otra vez».</p></div>`}
+  ${ne?`<div class="fb"><h3>Fallos</h3><ul class="errs">${ms.map(m=>`<li><span class="ctx">${ctxHtml(R.text,m)}</span><small><b class="ty">${esc(m.type||'Gramática')}</b> ${m.local?m.message:esc(m.message)}</small></li>`).join('')}</ul></div>
+  <div class="fb"><h3>Tu texto corregido</h3><p class="mine">${fixed(R.text,ms)}</p><button class="btn dark sm" id="pcopy" style="margin-top:10px">Practicar con el texto corregido</button></div>`:''}
+  ${R.tips.length||R.style?.length?`<div class="fb"><h3>Para mejorar</h3><ul class="tips">${R.tips.map(t=>`<li>${t}</li>`).join('')}${(R.style||[]).map(m=>`<li>Estilo: «${esc(R.text.substr(m.offset,m.length))}»${m.replacements?.[0]?.value?` → <i>${esc(m.replacements[0].value)}</i>`:''}. ${esc(m.message)}</li>`).join('')}</ul></div>`:`<div class="fb"><h3>Para mejorar</h3><p>Has situado las cosas, especulado y dado tu opinión. ¡Así se hace en el B2!</p></div>`}
   ${p.vocab?.length?`<div class="fb"><h3>Vocabulario útil</h3><div class="voc">${p.vocab.map(([en,es])=>`<span class="${used(en)?'got':''}"><b>${esc(en)}</b> ${esc(es)}</span>`).join('')}</div><small class="hint">En verde, las que ya has usado.</small></div>`:''}
   ${p.model?`<div class="fb model"><h3>Versión modelo <button class="spk" id="pspk" aria-label="Escuchar">${spkIcon}</button></h3><p>${esc(p.model)}</p></div>`:''}
-  <div class="prow" style="margin-top:14px"><button class="btn dark sm" id="pagain">${ms==null?'Corregir otra vez':'Rehacer'}</button><button class="btn sm" id="pgo">Siguiente imagen</button></div>`;
+  <div class="prow" style="margin-top:14px"><button class="btn dark sm" id="pagain">${R.online?'Rehacer':'Corregir otra vez'}</button><button class="btn sm" id="pgo">Siguiente imagen</button></div>`;
   $('#pgo').onclick=nextPic;
-  $('#pagain').onclick=()=>{D.text=R.text;D.res=null;drawEditor();if(ms==null)correct()};
+  $('#pagain').onclick=()=>{D.text=R.text;D.res=null;drawEditor();if(!R.online)correct()};
+  if($('#pcopy'))$('#pcopy').onclick=()=>{D.text=applyFix(R.text,ms);D.res=null;drawEditor();$('#desc').focus()};
   if(p.model)$('#pspk').onclick=()=>say(p.model);
 }
+function applyFix(text,ms){let out='',at=0;for(const m of [...ms].sort((a,b)=>a.offset-b.offset)){if(m.offset<at)continue;const rep=m.replacements?.[0]?.value;out+=text.slice(at,m.offset)+(rep!=null?rep:text.substr(m.offset,m.length));at=m.offset+m.length}return out+text.slice(at)}
 
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{editId=null;go(t.dataset.v)});
 render();
