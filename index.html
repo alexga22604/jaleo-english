@@ -228,6 +228,24 @@ function lookalikes(wd){
   return out;
 }
 const lev=(a,b)=>{let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]};
+/* Significados en español: trozos de w.es (sin paréntesis, separados por / , ; « o ») y traducciones extra guardadas en w.alt. */
+const ES_STOP=new Set('el la los las lo un una unos unas de del a al en y o u que se por para con algo alguien su sus mi me te le les muy mas'.split(' '));
+const senses=w=>[...new Set([...String(w.es||'').replace(/\([^)]*\)/g,' ').split(/[\/,;]|\s+o\s+/),...(w.alt||[])].map(norm).filter(Boolean))];
+const tolOf=n=>n<=3?0:n<=6?1:2;
+const wordEq=(x,y)=>{if(x===y)return true;const m=Math.min(x.length,y.length);if(m>3&&lev(x,y)<=tolOf(m))return true;
+  let p=0;while(p<m&&x[p]===y[p])p++;return m>=5&&p>=Math.max(4,m-3)};// misma raíz: enseñar/enseñado, alumno/alumna
+function meaningMatch(given,w){
+  const S2=senses(w),parts=String(given).split(/[\/,;]|\s+[oy]\s+/).map(norm).filter(Boolean);let best=null;
+  for(const a of parts)for(const s of S2){
+    if(a===s)return 'exact';
+    if(a.length>3&&lev(a,s)<=tolOf(Math.min(a.length,s.length)))best='close';
+    const ca=a.split(' ').filter(x=>!ES_STOP.has(x)),cs=s.split(' ').filter(x=>!ES_STOP.has(x));if(!ca.length||!cs.length)continue;
+    const aIn=ca.every(x=>cs.some(y=>wordEq(x,y))),sIn=cs.every(y=>ca.some(x=>wordEq(x,y)));
+    if((aIn&&ca.length*2>=cs.length)||sIn)best=best||'close';
+    if(aIn&&sIn&&ca.length===cs.length&&ca.every((x,i)=>x===cs[i]))return 'exact';
+  }
+  return best;
+}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||('w'+Date.now());
 const mascot=(k='m',cls='')=>`<svg class="${cls}" viewBox="80 40 352 330" aria-hidden="true"><use href="#${k}"/></svg>`;
@@ -297,10 +315,11 @@ function next(){
   }
   const id=L.queue.shift(),w=S.words.find(x=>x.id===id);if(!w)return next();
   L.cur=w;L.last=w.id;L.seen.add(w.id);L.choice=null;
-  const lv=w.box||0;L.type=lv===0&&S.words.length>=4?'choice':lv<=1?'spell':lv===2?'tiles':'write';
+  const lv=w.box||0;L.type=lv===0&&S.words.length>=4?'choice':lv<=1?'spell':lv===2?'tiles':senses(w).length?'mean':'write';
+  const mean=L.type==='mean';
   const pct=L.free?100:(L.done/Math.max(1,L.dueTotal))*100;
   const head=`<div class="lbar"><button class="x" id="quit" aria-label="Parar">×</button><div class="track"><i style="width:${pct}%"></i></div><span class="cnt">${L.free?'libre':L.done+'/'+L.dueTotal}</span></div>
-  <div class="coach">${mascot('m','pop')}<div class="say1"><small>${{choice:'ELIGE EN INGLÉS',spell:'¿CÓMO SE ESCRIBE?',tiles:'ORDENA LAS LETRAS',write:'ESCRÍBELO EN INGLÉS'}[L.type]}</small><b>${esc(w.es)}</b><span class="tag">Nivel ${w.box||0}/5${L.free?' · repaso libre':''}${L.failed.has(w.id)?' · otra vez':''}</span></div></div>`;
+  <div class="coach">${mascot('m','pop')}<div class="say1"><small>${{choice:'ELIGE EN INGLÉS',spell:'¿CÓMO SE ESCRIBE?',tiles:'ORDENA LAS LETRAS',write:'ESCRÍBELO EN INGLÉS',mean:'¿QUÉ SIGNIFICA?'}[L.type]}</small><b>${esc(mean?alts(w).join(' / '):w.es)}</b><span class="tag">Nivel ${Math.min(5,(w.box||0)+1)}/5${L.free?' · repaso libre':''}${L.failed.has(w.id)?' · otra vez':''}</span></div></div>`;
   if(L.type==='choice'||L.type==='spell'){
     const right=alts(w)[0];let opts;
     if(L.type==='choice'){const others=[...new Set(S.words.filter(x=>x.id!==w.id).map(x=>alts(x)[0]).filter(x=>x&&norm(x)!==norm(right)))];opts=shuffle([right,...shuffle(others).slice(0,3)])}
@@ -318,16 +337,34 @@ function next(){
     document.querySelectorAll('.tile').forEach(b=>b.onclick=()=>{if(L.picked.length<letters.length&&!L.picked.includes(+b.dataset.i)){L.picked.push(+b.dataset.i);upd()}});
     $('#undo').onclick=()=>{if(L.picked.length&&!$('#chk').dataset.done){L.picked.pop();upd()}};
   }else{
-    $('#app').innerHTML=head+`<input id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Escribe en inglés…"><div class="gap"></div><button class="btn" id="chk" disabled>Comprobar</button>`;
+    $('#app').innerHTML=head+`<input id="ans" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="${mean?'Escribe en español qué significa…':'Escribe en inglés…'}">${mean?'<p class="hint">Vale con uno de sus significados, aunque no sea exacto.</p>':''}<div class="gap"></div><button class="btn" id="chk" disabled>Comprobar</button>`;
     const a=$('#ans');a.oninput=()=>{$('#chk').disabled=!a.value.trim()};a.onkeydown=e=>{if(e.key==='Enter'&&a.value.trim()){e.preventDefault();check()}};setTimeout(()=>a.focus(),60);
+    if(mean)say(alts(w)[0]);
   }
   $('#chk').onclick=check;$('#quit').onclick=finish;
 }
-function check(){
-  const w=L.cur,good=alts(w),given=L.type==='write'?$('#ans')?.value:L.choice;if(!given)return;
-  const g=norm(given);let ok=good.some(a=>norm(a)===g),typo=false;
-  if(!ok&&L.type==='write'&&g.length>3&&good.some(a=>lev(norm(a),g)===1)){ok=true;typo=true}
+async function check(){
+  const w=L.cur,good=alts(w),typed=L.type==='write'||L.type==='mean',given=typed?$('#ans')?.value:L.choice;if(!given||$('#chk').dataset.done)return;
+  const g=norm(given);let ok=false,typo=false;
   $('#chk').disabled=true;$('#ans')&&($('#ans').disabled=true);document.querySelectorAll('.opt,.tile,#undo').forEach(b=>b.disabled=true);$('#chk').dataset.done=1;
+  if(L.type==='mean'){
+    let r=meaningMatch(given,w);
+    // Si no coincide con lo guardado, pide más traducciones a MyMemory (una vez por palabra) para aceptar sinónimos.
+    if(!r&&!w.altAt&&navigator.onLine!==false){
+      $('#chk').textContent='Comprobando…';
+      try{const found=(await tmo(Promise.all(good.slice(0,2).map(a=>translate(a,'en','es'))),4000)).flat();w.alt=[...new Set([...(w.alt||[]),...found.map(norm)])].slice(0,12);w.altAt=today();save()}catch(e){}
+      if(L.cur!==w)return;r=meaningMatch(given,w);
+    }
+    ok=!!r;typo=r==='close';
+  }else{
+    ok=good.some(a=>norm(a)===g);
+    if(!ok&&L.type==='write'&&g.length>3&&good.some(a=>lev(norm(a),g)===1)){ok=true;typo=true}
+  }
+  judge(ok,typo,given);
+}
+function judge(ok,typo,given,overridden){
+  const w=L.cur,good=alts(w),mean=L.type==='mean';
+  const snap={w:{...w},stats:{...S.stats},right:L.right,done:L.done,xp:L.xp,tries:L.tries,queue:[...L.queue],failed:L.failed.has(w.id)};
   L.tries++;let note='';
   if(ok){
     L.right++;if(!L.free)L.done++;
@@ -343,10 +380,15 @@ function check(){
   save();header();
   const c=document.querySelector('.coach svg');if(c){c.outerHTML=mascot(ok?'mwow':'msad',ok?'pop':'shake')}
   $('#sheet').innerHTML=`<div class="sheet ${ok?'ok':'ko'}"><div class="in">
-    <h3>${ok?(typo?'¡Casi! Ojo a cómo se escribe':['¡Toma ya!','¡Bien!','¡Crack!','¡Eso es!'][Math.floor(Math.random()*4)]):'Era esta:'}<button class="spk" id="spk" aria-label="Escuchar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button></h3>
-    <p><b>${esc(good.join(' / '))}</b>${w.ex?`<br><i>${esc(w.ex)}</i>`:''}${note?`<br>${esc(note)}`:''}</p>
+    <h3>${ok?(overridden?'¡Vale, apuntada!':typo?(mean?'¡Casi! Se acerca bastante':'¡Casi! Ojo a cómo se escribe'):['¡Toma ya!','¡Bien!','¡Crack!','¡Eso es!'][Math.floor(Math.random()*4)]):(mean?'No es eso':'Era esta:')}<button class="spk" id="spk" aria-label="Escuchar"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button></h3>
+    <p><b>${esc(good.join(' / '))}</b>${mean?`<br>Significa: <b>${esc(w.es)}</b>${!ok?`<br><span style="color:var(--mute)">Pusiste: ${esc(given)}</span>`:''}`:''}${w.ex?`<br><i>${esc(w.ex)}</i>`:''}${note?`<br>${esc(note)}`:''}</p>
+    ${mean&&!ok?'<button class="undo" id="valid" style="margin:0 auto 10px">Mi respuesta también valía</button>':''}
     <button class="btn" id="cont">Continuar</button></div></div>`;
   $('#spk').onclick=()=>say(good[0]);say(good[0]);$('#cont').onclick=next;
+  // Si la respuesta era buena (un sinónimo que no estaba), deshace el fallo, la cuenta como acierto y la recuerda para la próxima.
+  if($('#valid'))$('#valid').onclick=()=>{
+    Object.assign(w,snap.w);S.stats=snap.stats;Object.assign(L,{right:snap.right,done:snap.done,xp:snap.xp,tries:snap.tries,queue:snap.queue});if(!snap.failed)L.failed.delete(w.id);
+    w.alt=[...new Set([...(w.alt||[]),norm(given)])];judge(true,false,given,true)};
   setTimeout(()=>{document.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();next()}}},0);
 }
 function interstitial(){
